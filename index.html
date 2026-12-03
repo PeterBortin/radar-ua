@@ -3685,7 +3685,7 @@ html body .rf-kpi>button b{font-size:18px!important}
 /* v4.79 · ЗАСТАВКА «ПЕРЕХОПЛЕННЯ-3D» ≈6,3 с — шахед-136 над морем хмар, ракета ППО, підрив, згори — «+» (розкадрування й логіка — у mod2).
    Малюється у Worker (OffscreenCanvas + three), запасний шлях — головний потік. Буфер полотна = розмір блоку × dpr; object-fit: cover — на
    перехідний кадр при повороті екрана обрізає, а не тягне. Напис «плюсік» зʼявляється за сигналом анімації (клас .txt), без підпису. Тап — пропустити. */
-#splash{position:fixed;inset:0;z-index:100000;background:#1b1e25;overflow:hidden;cursor:pointer;
+#splash{position:fixed;inset:0;z-index:100000;background:#0e0f11;overflow:hidden;cursor:pointer;
   font-family:'Onest',-apple-system,'Segoe UI',Roboto,sans-serif;transition:opacity .4s ease,transform .4s ease;contain:strict}
 #splash.out{opacity:0;transform:scale(1.04);pointer-events:none}
 #splash canvas{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
@@ -3772,10 +3772,10 @@ function fovV(base,asp){var k=base/55,tb=Math.tan(base*Math.PI/360),hMax=Math.ta
 var GL_COM=[
 'uniform vec3 uSun;uniform vec3 uSunC;uniform float uFogA;uniform float uFogB;uniform sampler2D uNoise;',
 'vec3 skyCol(vec3 d){float e=d.y;vec2 hd=normalize(d.xz+vec2(1e-5));float az=dot(hd,normalize(uSun.xz));float sd=max(dot(d,uSun),0.0);float eu=max(e,0.0);',
-' vec3 zen=vec3(0.05,0.10,0.30);vec3 horS=vec3(1.2,0.56,0.22);vec3 horA=vec3(0.30,0.28,0.42);',
-' vec3 hor=mix(horA,horS,pow(0.5+0.5*az,2.4));vec3 mid=mix(vec3(0.42,0.40,0.50),vec3(0.80,0.50,0.34),pow(0.5+0.5*az,3.0));vec3 c=mix(hor,mid,smoothstep(0.0,0.1,eu));c=mix(c,zen,smoothstep(0.05,0.42,eu));',
+' vec3 zen=vec3(0.006,0.008,0.016);vec3 horS=vec3(0.115,0.145,0.215);vec3 horA=vec3(0.026,0.031,0.048);',
+' vec3 hor=mix(horA,horS,pow(0.5+0.5*az,2.4));vec3 mid=mix(vec3(0.020,0.024,0.040),vec3(0.055,0.070,0.110),pow(0.5+0.5*az,3.0));vec3 c=mix(hor,mid,smoothstep(0.0,0.1,eu));c=mix(c,zen,smoothstep(0.05,0.42,eu));',
 ' if(e<0.0)c=mix(hor,hor*vec3(0.78,0.76,0.86),smoothstep(0.0,-0.3,e));',
-' c+=uSunC*(pow(sd,6.0)*0.08+pow(sd,60.0)*0.22+pow(sd,900.0)*1.4);return c;}',
+' c+=uSunC*(pow(sd,6.0)*0.05);return c;}',
 'float fogAmt(vec3 wp){vec3 v=wp-cameraPosition;float d=length(v);float h0=cameraPosition.y;float dh=wp.y-h0;float e0=exp(-uFogB*h0);',
 ' float od=abs(dh)<1.0?uFogA*d*e0:uFogA*d*(e0-exp(-uFogB*wp.y))/(uFogB*dh);return 1.0-exp(-od);}',
 'vec3 fogCol(vec3 wp){vec3 vd=normalize(wp-cameraPosition);return skyCol(normalize(vec3(vd.x,max(vd.y,0.0)*0.2+0.002,vd.z)));}',
@@ -3795,7 +3795,7 @@ function logo2D(g2,w,h,d,t,sx,sy){g2.setTransform(d,0,0,d,0,0);g2.clearRect(0,0,
     if(al>0){var am=cl((t-T.X0-.05)/.55),col='rgba('+Math.round(lerp(255,224,am))+','+Math.round(lerp(246,178,am))+','+Math.round(lerp(222,74,am))+','+al+')';
       g2.save();if(hot>.05){g2.shadowColor='rgba(255,200,120,'+(.9*hot)+')';g2.shadowBlur=18*hot}g2.fillStyle=col;g2.beginPath();
       var V=[[b,-a],[b,-b],[a,-b],[a,b],[b,b],[b,a],[-b,a],[-b,b],[-a,b],[-a,-b],[-b,-b],[-b,-a]];for(var j=0;j<12;j++)g2[j?'lineTo':'moveTo'](cx+V[j][0],cy+V[j][1]);g2.closePath();g2.fill();g2.restore()}
-    var ur=eo((t-T.X1+.12)/.6);if(ur>0){var ro=lerp(A*.9,Rr,ur);g2.strokeStyle='rgba(255,255,255,'+lerp(.4,.12,ur)+')';g2.lineWidth=lerp(5,1.5,ur);g2.beginPath();g2.arc(cx,cy,ro,0,7);g2.stroke()}
+    /* v4.99.1 · коло навколо «+» прибрано (рішення 03.12: «Прибрати коло навколо лого +») */
     /* v4.82 · дві «комети» (точки з хвостами) навколо «+» прибрано (рішення 28.11: «прибрати 2 точки навколо лого +») */}
 
 
@@ -3803,21 +3803,31 @@ function logo2D(g2,w,h,d,t,sx,sy){g2.setTransform(d,0,0,d,0,0);g2.clearRect(0,0,
 function S3D(cv,ov,opt){opt=opt||{};var THREE=G.THREE,V3=THREE.Vector3;
 /* ---------- кінематика (симуляційний час s) ---------- */
   var VD=52,ALT=2400,YUP=new V3(0,1,0);
-  function dpos(s,o){o.x=.7*Math.sin(2*s+.3)-.7*Math.sin(2*TI+.3);o.y=ALT+1.1*Math.sin(.7*s)-1.1*Math.sin(.7*TI);o.z=-VD*(s-TI);return o}
-  function dvel(s,o){o.x=1.4*Math.cos(2*s+.3);o.y=.77*Math.cos(.7*s);o.z=-VD;return o}
-  function dacc(s,o){o.x=-2.8*Math.sin(2*s+.3);o.y=-.539*Math.sin(.7*s);o.z=0;return o}
+  /* v4.99.1 · УХИЛЕННЯ ВІД ТРАСЕРІВ (рішення 03.12: «Додати групу трасерів з землі по шахеду (на початку використати маневр, як ухилення від
+     трасера зенітки)»): 0,35–2,0 с шахед кидає вправо-вниз на ≈1,5 м і вертається — крен у бік кидка, потім назад. До миті влучання маневр
+     закінчено (зсув і його похідні — нуль), тож точка підриву й усе після неї — як були. EVN=0 — базова траса (за нею йде камера: ухилення видно). */
+  var EVN=1,_d1=new V3(),_d2=new V3(),_d3=new V3();
+  function evb(s){var u=cl((s-.35)/1.65),q=Math.sin(Math.PI*u);q*=q;return q*q}   // sin⁴: крен наростає й спадає плавно
+  function dpos(s,o){o.x=.7*Math.sin(2*s+.3)-.7*Math.sin(2*TI+.3);o.y=ALT+1.1*Math.sin(.7*s)-1.1*Math.sin(.7*TI);o.z=-VD*(s-TI);if(EVN){var b=evb(s);o.x+=1.5*b;o.y-=.8*b}return o}
+  function dvel(s,o){var h=.004;dpos(s+h,_d1);dpos(s-h,_d2);return o.copy(_d1).sub(_d2).multiplyScalar(1/(2*h))}
+  function dacc(s,o){var h=.03;dpos(s+h,_d1);dpos(s-h,_d2);dpos(s,_d3);return o.copy(_d1).add(_d2).addScaledVector(_d3,-2).multiplyScalar(1/(h*h))}
   var _f=new V3(),_r=new V3(),_u=new V3(),_a=new V3(),_x=new V3(),_p=new V3();
   function dmat(s,m){dvel(s,_f).normalize();dacc(s,_a);_r.crossVectors(_f,YUP).normalize();_u.crossVectors(_r,_f);
-    var bank=Math.atan2(_a.dot(_r),9.81)*1.05+.03*Math.sin(s*3.1+.3),cb=Math.cos(bank),sb=Math.sin(bank),aoa=.03;
+    var bank=Math.max(-.6,Math.min(.6,Math.atan2(_a.dot(_r),9.81)*.5))+.03*Math.sin(s*3.1+.3),   /* v4.99.1б: крен при ухиленні — до ≈35° (було до 80°; рішення 03.12 «Зменши крен») */
+        cb=Math.cos(bank),sb=Math.sin(bank),aoa=.03;
     var ux=_u.x*cb+_r.x*sb,uy=_u.y*cb+_r.y*sb,uz=_u.z*cb+_r.z*sb,rx=_r.x*cb-_u.x*sb,ry=_r.y*cb-_u.y*sb,rz=_r.z*cb-_u.z*sb;
     var ca=Math.cos(aoa),sa=Math.sin(aoa),fx=_f.x*ca+ux*sa,fy=_f.y*ca+uy*sa,fz=_f.z*ca+uz*sa;ux=ux*ca-_f.x*sa;uy=uy*ca-_f.y*sa;uz=uz*ca-_f.z*sa;
     m.set(-rx,ux,fx,0,-ry,uy,fy,0,-rz,uz,fz,0,0,0,0,1);dpos(s,_p);m.setPosition(_p);return m}
   /* точка підриву: трохи праворуч-знизу-попереду шахеда в мить TI */
   var PI_=new V3();(function(){var m=new THREE.Matrix4();dmat(TI,m);var e=m.elements;var r=new V3(-e[0],-e[1],-e[2]),u=new V3(e[4],e[5],e[6]),f=new V3(e[8],e[9],e[10]);
     PI_.set(e[12],e[13],e[14]).addScaledVector(r,1.7).addScaledVector(u,-1.1).addScaledVector(f,2.3)})();
-  var VM=640,MD=new V3(.102,-.545,-.832).normalize();      // звідки йде ракета: попереду-знизу-трохи праворуч (≈33° набору)
-  function mpos(s,o){var d=(TI-s)*VM;o.copy(PI_).addScaledVector(MD,d);o.y-=.00005*d*d;return o}
-  function mdir(s,o){var d=Math.max(0,(TI-s)*VM);o.set(-MD.x,-MD.y+.0001*d,-MD.z).normalize();return o}
+  /* v4.99.1 · ПУСК У КАДРІ (рішення 03.12: «Створити анімацію вибуху із пу при пуску ракети ппо»): ракета стартує з землі в мить TL (спалах на
+     пусковій під хмарами), розганяється й за TI−TL секунд проходить D0 метрів до точки підриву. Було: рівні 640 м/с, старт до початку заставки.
+     Набір ≈27° (було 33°) — пускова тепер у кадрі, а не під нижнім краєм. Напрям у плані той самий, тож хрест «+» згори — як був. */
+  var VM=640,MD=new V3(.03,-.42,-.832).normalize(),TL=.62,D0=2880;
+  function mdist(s){var u=cl((s-TL)/(TI-TL));return D0*(1-(.72*u+.28*u*u))}
+  function mpos(s,o){var d=mdist(s);o.copy(PI_).addScaledVector(MD,d);o.y-=.00005*d*d;return o}
+  function mdir(s,o){var d=mdist(s);o.set(-MD.x,-MD.y+.0001*d,-MD.z).normalize();return o}
   
   
   /* періодичний value-noise 256² (R:16 клітин, G:32, B:64, A:8) */
@@ -3844,20 +3854,20 @@ function S3D(cv,ov,opt){opt=opt||{};var THREE=G.THREE,V3=THREE.Vector3;
   
   var self={T:T,dur:T.END,TI:TI},W=1,H=1,DPR=1;
   var R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:false,preserveDrawingBuffer:!!opt.capture,powerPreference:'high-performance'}),lastT=0;
-  R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=0.82;R.setClearColor(0x1b1e25,1);R.autoClear=false;
+  R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.0;R.setClearColor(0x0e0f11,1);R.autoClear=false;
   var scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(55,1,.4,170000);
   var oscene=new THREE.Scene(),ocam=new THREE.OrthographicCamera(-1,1,1,-1,0,10);ocam.position.z=1;
   var g2=ov?ov.getContext('2d'):null;
   var SUN=new V3(-.53,.15,-1).normalize();
-  var U={uSun:{value:SUN},uSunC:{value:new V3(3.3,1.72,.7)},uFogA:{value:1.05e-4},uFogB:{value:8.5e-4},uNoise:{value:noiseTex()}};
+  var U={uSun:{value:SUN},uSunC:{value:new V3(.30,.37,.56)},uFogA:{value:1.75e-4} /* v4.99.1б: більше серпанку — обрій розмитий (рішення 03.12 «трохи більше заблюр горизонт»; було 1.05e-4) */,uFogB:{value:8.5e-4},uNoise:{value:noiseTex()}};
   var PUFF=puffTex(),GLOW=glowTex();
 
   /* --- небо --- */
   var sky=new THREE.Mesh(new THREE.SphereGeometry(1,48,24),new THREE.ShaderMaterial({uniforms:U,depthWrite:false,depthTest:false,side:THREE.BackSide,
     vertexShader:'varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*viewMatrix*vec4(position*1000.0+cameraPosition,1.0);gl_Position=p;gl_Position.z=p.w*0.99999;}',
-    fragmentShader:GL_COM+'\nvarying vec3 vD;void main(){vec3 d=normalize(vD);vec3 c=skyCol(d);float sd=dot(d,uSun);c+=uSunC*smoothstep(0.99986,0.99993,sd)*26.0;'+
+    fragmentShader:GL_COM+'\nvarying vec3 vD;void main(){vec3 d=normalize(vD);vec3 c=skyCol(d);'+
       'if(d.y>0.0){vec2 cp=d.xz/(d.y+0.05);float n=texture2D(uNoise,cp*vec2(0.035,0.16)+vec2(0.31,0.17)).r*0.62+texture2D(uNoise,cp*vec2(0.11,0.5)+vec2(0.7,0.2)).g*0.38;'+
-      'float ci=smoothstep(0.6,0.88,n)*smoothstep(0.0,0.07,d.y)*smoothstep(0.75,0.25,d.y);vec3 cc=mix(vec3(0.95,0.62,0.6),vec3(2.6,1.45,0.62),pow(max(dot(d,uSun),0.0),2.5));c=mix(c,cc,ci*0.5);}'+
+      'float ci=smoothstep(0.6,0.88,n)*smoothstep(0.0,0.07,d.y)*smoothstep(0.75,0.25,d.y);vec3 cc=mix(vec3(0.030,0.034,0.050),vec3(0.14,0.17,0.25),pow(max(dot(d,uSun),0.0),2.5));c=mix(c,cc,ci*0.5);}'+
       'gl_FragColor=vec4(c,1.0);'+TM+'}'}));
   sky.frustumCulled=false;sky.renderOrder=-10;scene.add(sky);
 
@@ -3885,31 +3895,37 @@ function S3D(cv,ov,opt){opt=opt||{};var THREE=G.THREE,V3=THREE.Vector3;
         'vec3 rock=mix(vec3(0.07,0.064,0.06),vec3(0.17,0.155,0.14),n2);vec3 forest=mix(vec3(0.016,0.024,0.022),vec3(0.045,0.055,0.05),n3);'+
         'vec3 sn=vec3(0.80,0.82,0.86)*(0.9+0.2*n3);float tr=smoothstep(0.6,0.82,texture2D(uNoise,vW.xz*0.035).a*0.5+n3*0.5)*(1.0-smoothstep(900.0,1500.0,vW.y+(n1-0.5)*500.0));'+
         'vec3 alb=mix(rock,sn,snow);alb=mix(alb,forest,tr*0.25);'+
-        'float dif=max(dot(N,uSun),0.0)*vL;vec3 amb=mix(vec3(0.045,0.055,0.085),vec3(0.15,0.19,0.31),0.5+0.5*N.y);'+
+        'float dif=max(dot(N,uSun),0.0)*vL;vec3 amb=mix(vec3(0.010,0.012,0.019),vec3(0.040,0.050,0.082),0.5+0.5*N.y);'+
         'vec3 c=alb*(uSunC*dif+amb);c=aerial(c,vW);gl_FragColor=vec4(c,1.0);'+TM+'}'}));
     m.frustumCulled=false;scene.add(m)})();
 
   /* --- хмари: море хмар у долинах + розірваний шар під шахедом --- */
-  function cloudLayer(y,cov,sc,den,ox,oy,blob){var u=Object.assign({},U,{uCov:{value:cov},uSc:{value:sc},uDen:{value:den},uOff:{value:new THREE.Vector2(ox,oy)},uBlob:{value:blob||new THREE.Vector4(0,0,1,0)}});
+  /* v4.99.1 · КРАЇ ГІР БЕЗ МЕРЕХТІННЯ (рішення 03.12: «Прибрати мерехтіння країв гір знизу»): шар хмар — пласка площина, і там, де вона
+     врізається в схил, виходила різка лінія «берега», яка під час руху камери дрижала по пікселях. Тепер біля схилу хмара рідшає до нуля
+     (170 м над рельєфом): висоти рельєфу — у текстурі 384² на ±30 км (5 м на крок), поза нею — без змін. */
+  var HT=(function(){var N=384,L=30000,d=new Uint8Array(N*N*4),i,j;for(j=0;j<N;j++)for(i=0;i<N;i++){var h=hgt(-L+(i+.5)/N*2*L,-L+(j+.5)/N*2*L,5),v=Math.round(cl((h-1200)/1300)*255),k=(j*N+i)*4;d[k]=d[k+1]=d[k+2]=v;d[k+3]=255}
+    var t=new THREE.DataTexture(d,N,N,THREE.RGBAFormat);t.magFilter=t.minFilter=THREE.LinearFilter;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;t.needsUpdate=true;return {t:t,L:L}})();
+  function cloudLayer(y,cov,sc,den,ox,oy,blob){var u=Object.assign({},U,{uHt:{value:HT.t},uHtL:{value:HT.L},uCov:{value:cov},uSc:{value:sc},uDen:{value:den},uOff:{value:new THREE.Vector2(ox,oy)},uBlob:{value:blob||new THREE.Vector4(0,0,1,0)}});
     var m=new THREE.Mesh(new THREE.PlaneGeometry(240000,240000).rotateX(-Math.PI/2).translate(0,y,0),new THREE.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,side:THREE.DoubleSide,
       vertexShader:'varying vec3 vW;void main(){vW=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.0);}',
-      fragmentShader:GL_COM+'\nuniform float uCov;uniform float uSc;uniform float uDen;uniform vec2 uOff;uniform vec4 uBlob;varying vec3 vW;'+
+      fragmentShader:GL_COM+'\nuniform float uCov;uniform float uSc;uniform float uDen;uniform vec2 uOff;uniform vec4 uBlob;uniform sampler2D uHt;uniform float uHtL;varying vec3 vW;'+
         'float fbm(vec2 p){float s=0.0,a=0.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<5;i++){s+=a*texture2D(uNoise,p).r;p=m*p+vec2(0.13,0.27);a*=0.5;}return s/0.97;}'+
         'void main(){vec2 p=vW.xz*uSc+uOff;float bl=uBlob.w*(1.0-smoothstep(0.0,uBlob.z,length(vW.xz-uBlob.xy)));float n=fbm(p)+bl;float c=smoothstep(uCov,uCov+0.2,n);if(c<0.004)discard;'+
         'float n2=fbm(p+normalize(uSun.xz)*0.03)+bl;float lit=clamp(0.6+(n-n2)*5.5,0.12,1.6);float th=smoothstep(uCov,uCov+0.45,n);'+
-        'vec3 col=uSunC*lit*0.36+vec3(0.20,0.23,0.36)*(1.0-0.4*th);vec3 vd=normalize(vW-cameraPosition);col+=uSunC*pow(max(dot(vd,uSun),0.0),6.0)*(1.0-th)*0.9;'+
-        'col=mix(col,fogCol(vW),fogAmt(vW)*0.9);gl_FragColor=vec4(col,c*uDen);'+TM+'}'}));
+        'vec3 col=uSunC*lit*0.36+vec3(0.045,0.053,0.085)*(1.0-0.4*th);vec3 vd=normalize(vW-cameraPosition);col+=uSunC*pow(max(dot(vd,uSun),0.0),6.0)*(1.0-th)*0.9;'+
+        'col=mix(col,fogCol(vW),fogAmt(vW)*0.9);vec2 hu=vW.xz/(2.0*uHtL)+0.5;float sh=1.0;if(hu.x>0.0&&hu.x<1.0&&hu.y>0.0&&hu.y<1.0){float th2=1200.0+1300.0*texture2D(uHt,hu).r;sh=smoothstep(0.0,170.0,vW.y-th2);}'+
+        'gl_FragColor=vec4(col,c*uDen*sh);'+TM+'}'}));
     m.frustumCulled=false;scene.add(m);return m}
   var c1=cloudLayer(1650,.38,1/21000,.97,.13,.71);c1.renderOrder=1;
-  var c2=cloudLayer(2060,.69,1/8600,.85,.52,.33,new THREE.Vector4(PI_.x+MD.x*640/(-MD.y)*.545,PI_.z+MD.z*640,520,.22));c2.renderOrder=2;
+  var c2=cloudLayer(2060,.69,1/8600,.85,.52,.33,new THREE.Vector4(PI_.x+MD.x*340/(-MD.y)*.93,PI_.z+MD.z*340/(-MD.y)*.93,520,.22));c2.renderOrder=2;
 
   /* --- оточення для PBR (рівнокутна панорама з градієнтом неба) --- */
   var env;(function(){var ec=mkCanvas(512,256),g=ec.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);
-    gr.addColorStop(0,'#2c3a5c');gr.addColorStop(.36,'#8a7a8c');gr.addColorStop(.47,'#e6a676');gr.addColorStop(.5,'#ffc785');gr.addColorStop(.53,'#cfc6c8');gr.addColorStop(.62,'#9a95a0');gr.addColorStop(1,'#3a3838');
+    gr.addColorStop(0,'#070a12');gr.addColorStop(.36,'#141a28');gr.addColorStop(.47,'#2b3549');gr.addColorStop(.5,'#3a475f');gr.addColorStop(.53,'#2a3140');gr.addColorStop(.62,'#1b1f29');gr.addColorStop(1,'#0b0c0f');
     g.fillStyle=gr;g.fillRect(0,0,512,256);var su=Math.atan2(SUN.z,SUN.x)/(2*Math.PI)+.5,sv=Math.asin(SUN.y)/Math.PI+.5,sx=su*512,sy=(1-sv)*256;
-    [[0,1],[-512,1],[512,1]].forEach(function(o){var rg=g.createRadialGradient(sx+o[0],sy,0,sx+o[0],sy,70);rg.addColorStop(0,'rgba(255,246,214,1)');rg.addColorStop(.25,'rgba(255,205,130,.75)');rg.addColorStop(1,'rgba(255,170,100,0)');g.fillStyle=rg;g.fillRect(0,0,512,256)});
+    [[0,1],[-512,1],[512,1]].forEach(function(o){var rg=g.createRadialGradient(sx+o[0],sy,0,sx+o[0],sy,70);rg.addColorStop(0,'rgba(120,140,185,.5)');rg.addColorStop(.25,'rgba(90,110,150,.3)');rg.addColorStop(1,'rgba(80,100,140,0)');g.fillStyle=rg;g.fillRect(0,0,512,256)});
     var et=new THREE.CanvasTexture(ec);et.mapping=THREE.EquirectangularReflectionMapping;et.encoding=THREE.sRGBEncoding;var pm=new THREE.PMREMGenerator(R);env=pm.fromEquirectangular(et).texture;pm.dispose()})();
-  var sunL=new THREE.DirectionalLight(0xffb070,2.6);sunL.position.copy(SUN).multiplyScalar(100);scene.add(sunL);scene.add(sunL.target);
+  var sunL=new THREE.DirectionalLight(0x8ea4d2,.75);sunL.position.copy(SUN).multiplyScalar(100);scene.add(sunL);scene.add(sunL.target);
   var boomL=new THREE.PointLight(0xff8a3a,0,90,2);scene.add(boomL);
 
   /* --- шахед: тіло (3 частини для руйнування), гвинт, диск розмиття --- */
@@ -3992,6 +4008,24 @@ function S3D(cv,ov,opt){opt=opt||{};var THREE=G.THREE,V3=THREE.Vector3;
         for(i=0;i<n;i++){var q=list[i];A1[i*4]=q[0];A1[i*4+1]=q[1];A1[i*4+2]=q[2];A1[i*4+3]=q[3];A2[i*4]=q[4];A2[i*4+1]=q[5];A2[i*4+2]=q[6];A2[i*4+3]=q[7];A3[i*4]=q[8];A3[i*4+1]=q[9];A3[i*4+2]=q[10];A3[i*4+3]=1}
         g.instanceCount=n;a1.needsUpdate=a2.needsUpdate=a3.needsUpdate=true;mesh.visible=n>0}}}
   var SM=Puffs(900,false),FI=Puffs(900,true);
+  /* v4.99.1 · ТРАСЕРИ З ЗЕМЛІ (рішення 03.12): три черги зенітки спереду-зліва-знизу. Кожна куля — пряма з точки G крізь місце, де шахед був би
+     без маневру (базова траса), зі швидкістю 950 м/с; малюється світною смужкою (довгий «хвіст» — змаз руху), ширшою червоною й вузькою жовтою.
+     Усе — функція часу: куля i проходить повз шахед у мить tp. Після влучання ракети (TI) черги вже немає. */
+  var TRC=(function(){var rq=RNG(9091),L=[],i,b,BUR=[[.70,7,.075],[1.18,8,.07],[1.72,5,.08]],G=new V3();EVN=0;dpos(1.1,G);EVN=1;G.x-=520;G.y-=1750;G.z-=1900;
+    for(b=0;b<BUR.length;b++)for(i=0;i<BUR[b][1];i++){var tp=BUR[b][0]+i*BUR[b][2],A=new V3();EVN=0;dpos(tp,A);EVN=1;A.x-=.7+(rq()-.5)*2.6+(b===2?2.0:0);A.y+=-.5+(rq()-.5)*2.6;A.z+=(rq()-.5)*3;
+      L.push({tp:tp,A:A,d:A.clone().sub(G).normalize()})}
+    var n=L.length,g=new THREE.BufferGeometry(),P=new Float32Array(n*8*3),UV=new Float32Array(n*8*2),CO=new Float32Array(n*8*3),IX=new Uint16Array(n*12),q;
+    for(q=0;q<n*2;q++){UV.set([0,0,1,0,1,1,0,1],q*8);var c=q%2?[1,.86,.5]:[1,.3,.1];for(i=0;i<4;i++)CO.set(c,q*12+i*3);IX.set([q*4,q*4+1,q*4+2,q*4,q*4+2,q*4+3],q*6)}
+    g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('uv',new THREE.BufferAttribute(UV,2));g.setAttribute('color',new THREE.BufferAttribute(CO,3));g.setIndex(new THREE.BufferAttribute(IX,1));
+    var m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:GLOW,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,side:THREE.DoubleSide}));m.frustumCulled=false;m.renderOrder=7;scene.add(m);
+    var h=new V3(),tl=new V3(),sd=new V3(),vc=new V3();
+    return {n:n,list:L,mesh:m,draw:function(s,cam){var k=0,vis=0;for(var i=0;i<n;i++){var R=L[i],ds=s-R.tp,on=s<TI&&ds>-2.1&&ds<1.3;h.copy(R.A).addScaledVector(R.d,950*ds);on=on&&h.y>1500;
+        for(var w=0;w<2;w++){if(!on){for(var z=0;z<12;z++)P[k++]=0;continue}var len=w?26:44;tl.copy(h).addScaledVector(R.d,-len);vc.copy(cam.position).sub(h);var dist=vc.length();sd.crossVectors(R.d,vc).normalize().multiplyScalar((w?.5:1)*Math.min(1.9,Math.max(.09,dist*.0019)));
+          P[k++]=tl.x-sd.x;P[k++]=tl.y-sd.y;P[k++]=tl.z-sd.z;P[k++]=h.x-sd.x;P[k++]=h.y-sd.y;P[k++]=h.z-sd.z;P[k++]=h.x+sd.x;P[k++]=h.y+sd.y;P[k++]=h.z+sd.z;P[k++]=tl.x+sd.x;P[k++]=tl.y+sd.y;P[k++]=tl.z+sd.z}
+        if(on)vis++}
+      g.attributes.position.needsUpdate=true;m.visible=vis>0;return vis}}})();
+  /* пускова: де траса ракети сходить до землі */
+  var LCH=(function(){var o=new V3();mpos(TL,o);o.y=Math.max(o.y,hgt(o.x,o.z,5)+4);return o})();self.trc=TRC;self.lch=LCH;self.TL=TL;
 
   /* --- спалах, ударна хвиля, уламки-меші --- */
   var flash=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,uniforms:{uT:{value:GLOW},uI:{value:0},uC:{value:new V3(1,.8,.6)}},
@@ -4037,7 +4071,7 @@ function S3D(cv,ov,opt){opt=opt||{};var THREE=G.THREE,V3=THREE.Vector3;
     var m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),flareMat(f[3]));m.userData={k:f[0],pos:f[1],sz:f[2]};oscene.add(m);FL.push(m)});
   var post=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,toneMapped:false,
     blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,
-    uniforms:{uFade:{value:0},uIris:{value:0},uFlash:{value:0},uVig:{value:.35},uSeed:{value:0},uAsp:{value:1},uBg:{value:new THREE.Color(0x1b1e25).convertSRGBToLinear()}},
+    uniforms:{uFade:{value:0},uIris:{value:0},uFlash:{value:0},uVig:{value:.35},uSeed:{value:0},uAsp:{value:1},uBg:{value:new THREE.Color(0x0e0f11).convertSRGBToLinear()}},
     vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}',
     fragmentShader:'uniform float uFade;uniform float uIris;uniform float uFlash;uniform float uVig;uniform float uSeed;uniform float uAsp;uniform vec3 uBg;varying vec2 vUv;'+
       'float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+uSeed)*43758.5453);}'+
@@ -4060,7 +4094,7 @@ function S3D(cv,ov,opt){opt=opt||{};var THREE=G.THREE,V3=THREE.Vector3;
       var ang=s*2*Math.PI*6.2;if(aft)ang=TI*2*Math.PI*6.2+(1-Math.exp(-dt*2.2))/2.2*2*Math.PI*6.2;drone.blade.rotation.z=ang;
       var sp=spd(t)*(aft?Math.exp(-dt*2.2):1);drone.disc.material.opacity=ss(.15,.8,sp);drone.blade.visible=true}
     /* --- камера --- */
-    dmat(sA,M);var e=M.elements;F.set(e[8],0,e[10]).normalize();RT.crossVectors(F,YUP).normalize();dpos(sA,P0);
+    EVN=0;dmat(sA,M);var e=M.elements;F.set(e[8],0,e[10]).normalize();RT.crossVectors(F,YUP).normalize();dpos(sA,P0);EVN=1;
     var anc=P0.clone();var ua=eio((t-T.IMP)/.6);anc.lerp(PI_,ua);
     var uc=eio(t/2.3),ub=eio((t-2.0)/.95),back=lerp(lerp(14,10.2,uc),9.4,ub),up=lerp(lerp(2.2,3.55,uc),3.2,ub)+.15*Math.sin(t*1.3),rt=lerp(lerp(3.4,-.3,eio(t/2.4)),-.3,ub),lookF=15,lookD=lerp(1.6,2.4,ub);
     CP.copy(anc).addScaledVector(F,-back).addScaledVector(YUP,up).addScaledVector(RT,rt);TGT.copy(anc).addScaledVector(F,lookF).addScaledVector(YUP,-lookD).addScaledVector(RT,-rt*.8+.4*ub);
@@ -4077,11 +4111,11 @@ function S3D(cv,ov,opt){opt=opt||{};var THREE=G.THREE,V3=THREE.Vector3;
     cam.position.copy(CP);cam.up.copy(UPV);cam.lookAt(TGT);cam.rotateZ((.02*Math.sin(t*.7)-.035*eio((t-2.0)/.95))*(1-u4));cam.fov=fovV(fov,cam.aspect);cam.updateProjectionMatrix();cam.updateMatrixWorld();
     sky.position.copy(cam.position);
     /* --- ракета --- */
-    var mv=s<TI&&s>-1.5;mis.visible=mv;if(mv){mpos(s,P1);mis.position.copy(P1);mdir(s,Q);mis.quaternion.setFromUnitVectors(_x.set(0,0,1),Q)}
+    var mv=s<TI&&s>TL;mis.visible=mv;if(mv){mpos(s,P1);mis.position.copy(P1);mdir(s,Q);mis.quaternion.setFromUnitVectors(_x.set(0,0,1),Q)}
     /* --- шлейфи --- */
     RB.begin();SM.begin();FI.begin();
     // ракета: історія від −1,0 с
-    var ms0=-1.0,ms1=Math.min(s,TI);if(ms1>ms0){var NM=60;RB.strip(NM,function(k,o){var u=k/(NM-1),se=ms1-Math.pow(1-u,1.9)*(ms1-ms0),age=s-se;mpos(se,_v);var dd=(TI-se)*VM;
+    var ms0=TL,ms1=Math.min(s,TI);if(ms1>ms0){var NM=60;RB.strip(NM,function(k,o){var u=k/(NM-1),se=ms1-Math.pow(1-u,1.9)*(ms1-ms0),age=s-se;mpos(se,_v);var dd=mdist(se);
       _v.addScaledVector(mdir(se,_w),-2.6);_v.x+=Math.sin(dd*.006+1.3)*age*.5+age*1.2;_v.y+=Math.sin(dd*.008)*age*.35+age*.6;_v.z+=Math.cos(dd*.005)*age*.45;
       o.x=_v.x;o.y=_v.y;o.z=_v.z;o.w=.35+5.2*(1-Math.exp(-age*1.1))+1.4*age;o.a=.9*ss(0,.02,age)*Math.exp(-age*.16);o.u=dd;o.r=o.g=o.b=.92;o.e=Math.exp(-age*30)*.6})}
     // шахед: вихлоп (легкий інверсійний слід) до влучання
@@ -4115,7 +4149,13 @@ function S3D(cv,ov,opt){opt=opt||{};var THREE=G.THREE,V3=THREE.Vector3;
       for(var kf=0;kf<26;kf++){var se=TI+kf*.03;if(se>s)break;a=s-se;pieceMat(0,se,tmpM);_v.set((kf%3-1)*.3,.1,-.9).applyMatrix4(tmpM);_v.y+=a*1.5;var hf=Math.exp(-a/.16)*Math.exp(-(se-TI)*.9);
         if(hf>.08)FI.add(_v.x,_v.y,_v.z,1.2+a*3,ss(0,.01,a)*ss(.08,.25,hf),kf*1.7,hf,kf&3,1,1,1)}
     }
-    SM.end();FI.end();
+    /* v4.99.1 · спалах на пусковій у мить пуску: ядро на землі, заграва на хмарах над нею, пил */
+    var la=s-TL;if(la>=0&&la<2.4){var lf=Math.exp(-la/.11),lg=Math.exp(-la/.42)*ss(0,.03,la);
+      FI.add(LCH.x,LCH.y+6,LCH.z,26+150*(1-Math.exp(-la*9)),.95*lf,la*2,.95,0,1,1,1);
+      FI.add(LCH.x,LCH.y+30+la*40,LCH.z,70+260*(1-Math.exp(-la*5)),.55*lg,1.3,.75*Math.exp(-la/.3)+.1,1,1,1,1);
+      FI.add(LCH.x+MD.x*-250,1660,LCH.z+MD.z*-250,240+520*(1-Math.exp(-la*4)),.34*lg,.7,.6*Math.exp(-la/.35)+.08,2,1,1,1);
+      for(var lq=0;lq<5;lq++)SM.add(LCH.x+Math.cos(lq*1.26)*(20+la*55),LCH.y+10+la*(24+lq*6),LCH.z+Math.sin(lq*1.26)*(20+la*55),40+150*(1-Math.exp(-la*2.2)),.42*ss(0,.08,la)*Math.exp(-la*.8),lq*1.9,.8*Math.exp(-la/.2),lq&3,.34,.34,.36)}
+    SM.end();FI.end();TRC.draw(s,cam);
     /* --- уламки-меші --- */
     deb.visible=aft;if(aft){for(i=0;i<NDEB;i++){var Db=EX.db[i];_v.set(0,0,0).applyMatrix4(M0);_v.x+=dragX(Db.v.x,Db.k,dt);_v.y+=dragX(Db.v.y,Db.k,dt)-4.9*dt*dt;_v.z+=dragX(Db.v.z,Db.k,dt);
       _q.setFromAxisAngle(Db.ax,Db.w*dt);_m.compose(_v,_q,_w.set(Db.sz,Db.sz*.6,Db.sz*1.3));deb.setMatrixAt(i,_m)}deb.instanceMatrix.needsUpdate=true}
@@ -4125,7 +4165,7 @@ function S3D(cv,ov,opt){opt=opt||{};var THREE=G.THREE,V3=THREE.Vector3;
     boomL.position.copy(PI_);boomL.intensity=aft?(70*Math.exp(-dt/.05)+16*Math.exp(-dt/.4)):0;
     /* --- оверлей: відблиски сонця --- */
     var sp3=_x.copy(SUN).multiplyScalar(1e5).add(cam.position).project(cam),sOn=sp3.z<1&&Math.abs(sp3.x)<1.35&&Math.abs(sp3.y)<1.35,fv=sOn?ss(1.35,.9,Math.max(Math.abs(sp3.x),Math.abs(sp3.y))):0,asp=W/H;
-    fv*=(1-ss(T.IMP-.05,T.IMP+.4,t)*.6)*(1-u4);
+    fv=0;   // v4.99.1: сутінки — сонця й відблисків об'єктива немає
     for(i=0;i<FL.length;i++){var fm=FL[i],ud=fm.userData;fm.visible=fv>.01;if(!fm.visible)continue;var px=sp3.x*(1-ud.pos),py=sp3.y*(1-ud.pos);
       if(ud.k===0){fm.position.set(px,py,0);fm.scale.set(ud.sz/asp,ud.sz,1);fm.material.opacity=.55*fv}
       else if(ud.k===1){fm.position.set(px,py,0);fm.scale.set(3.2,.03,1);fm.material.opacity=.5*fv}
@@ -4139,7 +4179,8 @@ function S3D(cv,ov,opt){opt=opt||{};var THREE=G.THREE,V3=THREE.Vector3;
     return {s:s,cam:cam.position.clone(),pi:PI_.clone()}}
 
   self.frame=frame;self.ready=ready;self.resize=resize;self.cam=cam;
-  self.state=function(){var hf=2*Math.atan(Math.tan(cam.fov*Math.PI/360)*cam.aspect)*180/Math.PI;return {w:W,h:H,dpr:DPR,bw:R.domElement.width,bh:R.domElement.height,ow:ov?ov.width:0,oh:ov?ov.height:0,asp:cam.aspect,fov:cam.fov,hfov:hf,t:lastT,cam:[cam.position.x,cam.position.y,cam.position.z]}};
+  self.vis=function(){return {trc:TRC.mesh.visible,n:TRC.n,mis:mis.visible,lch:[LCH.x,LCH.y,LCH.z]}};self.dposAt=function(t,ev){var o=new V3();EVN=ev?1:0;dpos(t,o);EVN=1;return [o.x,o.y,o.z]};self.misAt=function(t){var o=new V3();mpos(t,o);return [o.x,o.y,o.z]};
+  self.state=function(){var hf=2*Math.atan(Math.tan(cam.fov*Math.PI/360)*cam.aspect)*180/Math.PI;return {w:W,h:H,dpr:DPR,bw:R.domElement.width,bh:R.domElement.height,ow:ov?ov.width:0,oh:ov?ov.height:0,asp:cam.aspect,fov:cam.fov,hfov:hf,t:lastT,cam:[cam.position.x,cam.position.y,cam.position.z],trc:TRC.mesh.visible,ntr:TRC.n,mis:mis.visible,tl:TL,dx:+(self.dposAt(lastT,1)[0]-self.dposAt(lastT,0)[0]).toFixed(3)}};
   self.clearBg=function(){R.clear()};
   self.dispose=function(){try{R.dispose();R.forceContextLoss()}catch(x){}};
   return self}
@@ -8791,7 +8832,7 @@ function segSpd(t) { const m = t.toLowerCase().match(/(\d{2,4})\s*км\s*\/?\s*(
 function segMan(t) {
   const l = t.toLowerCase();
   if (/кружля|кружл|крутит|крутяться|нарізає\s+кол|малює\s+кол|барраж|маневр|завис|висить над|🔄|дивиться|роздивля|розвертається над/u.test(l)) return 'circle';
-  if (/розверн|розворот|(?:летить|йде|рухається|повертає(?:ться)?|повернув(?:ся)?)\s+назад|назад на|повернувся/.test(l)) return 'turn';
+  if (/розверн|розворот|розверта|развернул|разворот|(?:^|[^а-яіїєґ])на\s+180(?!\s*(?:км|м(?![а-яіїєґ])|шт|од|грн))|180\s*(?:°|град)|(?:летить|йде|рухається|повертає(?:ться)?|повернув(?:ся)?)\s+назад|назад на|повернувся/.test(l)) return 'turn';   // v4.99.1: + «розвертає», «180»
   if (/змін[а-яіїєґ]*\s+курс|відверн|повернув[а-яіїєґ]*\s+на|звернув|поверта[єю]\s+на/.test(l)) return 'change';
   return null;
 }
@@ -9321,6 +9362,9 @@ function msgDialect(text, ch) {
   /* v3.82 · «Над Обуховом, далі Боярка» / «…, далі на Боярку» — курс на наступний пункт (раніше «далі» губилось, і засічка
      «біля Боярки» ставала новою ціллю замість продовження) */
   t = t.replace(/,\s*далі\s+(?:на\s+|в\s+бік\s+|у\s+бік\s+)?(?=[А-ЯЇІЄҐ])/g, ' курсом на ');
+  /* v4.99.1 · «черговий повз бровари буде», «буде повз Бровари», «піде на Бровари» (03.12, 12:01 @kyiv_m0nitoring) — це куди ціль ПРИЙДЕ, а не де вона
+     зараз: ціль ставала над Броварами, а за хвилину «підлітає, димерка» — і стрибала назад на Димерку. Майбутній час → «підлітає до» (оцінка на підльоті, без засічки в самому пункті). */
+  t = t.replace(/(^|[^а-яіїєґ])повз\s+([А-ЯЇІЄҐа-яіїєґʼ'’-]{4,})\s+буд(?:е|уть)(?![а-яіїєґ])/gi, '$1підлітає до $2').replace(/(^|[^а-яіїєґ])буд(?:е|уть)\s+повз\s+/gi, '$1підлітає до ').replace(/(^|[^а-яіїєґ])(?:піде|підуть|вийде|вийдуть)\s+на\s+(?=[А-ЯЇІЄҐа-яіїєґ])/gi, '$1підлітає до ');
   if (!CH_KYIV.test(ch || '') && !/^eradarrua$/i.test(ch || '')) return t;
   /* v3.44 · жаргон районів (@eRadarrua «Троя», «Академ»), назви з малої після прийменника (@kyiv_m0nitoring «повз бровари»,
      «в бік нивок») — назва пункту, якщо такий є в межах 60 км від Києва */
@@ -9931,7 +9975,7 @@ function routeEntry(tr, m, p) {
   /* v4.41 · вхід зі слів — лише зі СВОГО рядка (аудит 07.11: «Реактивний БпЛА курсом на Очаків з акваторії Чорного моря» отримав вхід
      «Брянщина» з першого рядка того ж зведення @kudy_letyt, а «…на Межову з Донеччини» — «Чорне море» з сусіднього). Увесь пост — лише
      коли в ньому один рядок про цілі */
-  if (!e) { const nSeg = m.parsed && m.parsed.segs ? m.parsed.segs.length : 1, w = entryFromText(String(p.text || '') + (nSeg > 1 && p.text ? '' : ' ' + String(m.text || ''))); if (w) { e = w; how = 'text'; } }
+  if (!e) { const nSeg = m.parsed && m.parsed.segs ? m.parsed.segs.length : 1, w = entryFromText((String(p.text || '') + (nSeg > 1 && p.text ? '' : ' ' + String(m.text || ''))).replace(/(?:зруйнувати\s+)?кримськ\S*\s+м[іо]ст\S*/gi, ' ') /* v4.99.1: підпис @airAlarm_Kyiv «☄️ Зруйнувати Кримський міст» давав вхід «Крим» реактивній над Димером (03.12, 07:53) */); if (w) { e = w; how = 'text'; } }
   /* v4.18 · «з Сумщини / Чернігівщини / Харківщини» (прикордонна область у постах) — вхід із боку цієї області */
   if (!e && p.from && !p.from.ru) { const L = fam === 'fast' ? ENTRY_FAST : ENTRY_UAV; let b = null, bd = 1e12; for (const q of L) { const d = gcDist(q[0], q[1], p.from.lat, p.from.lon); if (d < bd) { bd = d; b = q; } }
     if (b && bd < 220000) { e = { lat: b[0], lon: b[1], nm: 'з боку ' + p.from.nm }; how = 'from'; } }
@@ -10181,6 +10225,12 @@ function txtThread(m, p, tr, c) {
   return true;
 }
 function txtCost(m, p, tr, c) {
+  /* v4.99.1 · НЕ З ТОГО БОКУ — НЕ ЦЯ ЦІЛЬ (аудит запису 03.12, 11:43 @kpszsu «Чернігівщина: реактивний БпЛА курсом на Прилуки зі сходу» пристав до цілі
+     на ЗАХІД від Прилук: курс 130° замість 270°). Пост називає бік підходу («зі сходу»), а ціль стоїть із протилежного боку від пункту (понад
+     110° і далі 8 км) — це інша ціль. */
+  { const sd = p && (p.sideAt || (p.at && p.at.est && p.at.sideEst ? p.at : null)), ds = p && (p.sideAt ? p.at : p.to);
+    if (sd && ds && !ds.region && tr && tr.lat != null && !tr.closed && gcDist(tr.lat, tr.lon, ds.lat, ds.lon) > 8000 && gcDist(sd.lat, sd.lon, ds.lat, ds.lon) > 3000 &&
+        angDiff(gcBearing(ds.lat, ds.lon, tr.lat, tr.lon), gcBearing(ds.lat, ds.lon, sd.lat, sd.lon)) > 110) return null; }
   if (txtThread(m, p, tr, c)) { COST_GAP = 0; return { sc: -1.2, thread: true }; }
   let r = txtCost0(m, p, tr, c);
   /* v4.72 · «ДРУГИЙ / ТРЕТІЙ» — НЕ ТА, ЯКУ КАНАЛ ЩОЙНО ВІВ (19.11, 14:56–14:57 @kyiv_airdef: «Гостомель другий», «Оболонь другий» йшли до першої цілі,
@@ -10675,7 +10725,18 @@ function txtAttach0(m, p, noCreate, force, assigned) {
   if (!best && p.loose && angOnly.length && fam !== 'fast') { const same = angOnly.filter(tr => tr.sub === sub && tr.pts && tr.pts.length && gcDist(tr.lat, tr.lon, p.at.lat, p.at.lon) <= (trIsJet(tr) ? (tr.chT && tr.chT[m.channel || '?'] ? 90000 : 40000) : 30000));   /* v4.45: розворот реактивної — до 90 км лише для каналу, що її вів (ПС ЗСУ «курсом на Чернігів» своїй цілі над Ніжином), інакше 40; БпЛА — 30 («Погреби, Лубʼянка» розвертали ціль під Обуховом) */ /* v4.48 · розворот без слів — лише своїй нитці каналу (≤10 хв), або коли курс цілі ще слабкий (не зі сліду ≥2 засічок): чужий курс
        навпроти до цілі з виміряним курсом — інша ціль, не маневр (09.11: «на Любеч» до реактивної, що йшла від Славутича на ЧЗВ) */
     const ownOrWeak = tr => p.man || (tr.chT && tr.chT[m.channel || '?'] && m.t - tr.chT[m.channel || '?'] <= 10 * 60000) || !(tr.hdgSrc === 'trail' || (tr.fixLog || []).length >= 2);
-    if (same.length === 1 && ownOrWeak(same[0])) { best = same[0]; how = 'maneuver'; p = Object.assign({}, p, { man: p.man || 'change' }); } }
+    /* v4.99.1 · ЧУЖА ОБЛАСТЬ (рішення 03.12: «Не чіпати ціль з іншої області»): 11:50 @kpszsu «Чернігівщина: реактивні БпЛА на Лосинівку, Куликівку,
+       Срібне» розвернув реактивну над Зазимʼям під Києвом на 180°. Пост із назвою області розвертає лише ціль у цій області чи до 30 км від неї. */
+    const oiM = msgOblastIdx(String((p.ctx || '') + ' ' + (m.text || ''))), oblOk = tr => !oiM.length || oiM.some(i => oblGap(tr.lat, tr.lon, i) <= 30);
+    if (same.length === 1 && !oblOk(same[0])) { (m.dec = m.dec || []); cands.push({ id: same[0].id, sc: 'інша область' }); }
+    else if (same.length === 1 && ownOrWeak(same[0])) { best = same[0]; how = 'maneuver'; p = Object.assign({}, p, { man: p.man || 'change' }); } }
+  /* v4.99.1 · МАЙБУТНІЙ ЧАС — ПРО ЦІЛЬ, ЩО ВЖЕ ЛЕТИТЬ СЮДИ (03.12, 12:01 «черговий повз бровари буде»: реактивна вже йшла зі сходу на Димерку, а пост
+     ставив ще одну ціль над Броварами). «Буде повз X», «піде на X» без своєї цілі поруч: є жива ціль того ж роду не далі 90 км, чий курс
+     веде на X (±40°), — пост каже, куди вона прийде; нову ціль не створюємо. */
+  if (!best && !force && assigned === undefined && p.at && !p.at.region && /(?:^|[^а-яіїєґ])буд(?:е|уть)(?![а-яіїєґ])|(?:^|[^а-яіїєґ])(?:піде|підуть|вийде|вийдуть)\s+на\s/i.test(String(m.text || ''))) {
+    let bf = null, bfd = 90000; for (const tr of TXT.tracks) { if (tr.closed || tr.fam !== fam || tr.lat == null || tr.hdg == null || m.t - tr.last > 12 * 60000 || m.t < tr.last - 60e3) continue;
+      const d = gcDist(tr.lat, tr.lon, p.at.lat, p.at.lon); if (d < 6000 || d > bfd || angDiff(tr.hdg, gcBearing(tr.lat, tr.lon, p.at.lat, p.at.lon)) > 40 || (trIsJet(tr) !== (sub === 'jet') && sub !== 'uav')) continue; bfd = d; bf = tr; }
+    if (bf) { best = bf; how = 'attach·прийде сюди'; p = Object.assign({}, p, { loose: true, st: 'course' }); } }
   /* v3.82 · ФІЗИКА ДЛЯ ЛАНЦЮЖКА: «Эта на Богодухов» каналу з двома цілями — не телепорт на 70 км за 2 хв. Якщо стрибок неможливий
      для роду, беремо іншу відкриту ціль цього каналу, для якої він можливий (24.10, @tlknewsua: дві «Шаболди» злиплися в одну) */
   /* v4.04 · ФІЗИКА — І ДЛЯ ВІДПОВІДІ НА ПОСТ. Раніше межа була ×1,6 від 320 км/год (≈510 км/год для шахеда) + 20 км, і коли інших
@@ -10864,10 +10925,24 @@ function txtAttach0(m, p, noCreate, force, assigned) {
       const kyLoc = isKyivCh(m.channel || '') && !p.at.region && dd > 9 && dd <= 30 && m.t - (best.posT || best.last || 0) <= 4 * 60000 && (realFix || best.appr) && !((p.amtSaid || 0) > (best.amount || 1));   // ≤30 км і свіжа (≤4 хв): «на Українку» за 53 км від цілі 9-хвилинної давнини — інша ціль   // «Два на Бровари» — не про одиночну ціль біля Баришівки
       /* v4.46 · «на Ладижин з півночі на Вінниччині» до цілі-оцінки: місце — з названого боку від пункту (20 км), курс на пункт; не центр
          області й не стара оцінка за 60 км (08.11: ти правив курс руками на Ладижин) */
-      const apprSide = p.st === 'appr' && p.sideAt && !p.at.region && !realFix && gcDist(best.lat, best.lon, p.sideAt.lat, p.sideAt.lon) / 1000 <= v * Math.max(dtH, 1 / 60) * 1.5 + 60;
+      const apprSide = p.st === 'appr' && p.sideAt && !p.at.region && !realFix && gcDist(best.lat, best.lon, p.sideAt.lat, p.sideAt.lon) / 1000 <= v * Math.max(dtH, 1 / 60) * 1.5 + 60 &&
+        /* v4.99.1 · …але не коли ціль уже ближче до пункту, ніж сама точка підходу (03.12, 12:01 «курсом на Ізюм зі сходу» до цілі за 10 км від Ізюма
+           відкидало її на 20 км назад — петля на мапі): тоді пост лише підтверджує курс */
+        !(m.t - (best.posT || best.last || 0) <= 15 * 60000 && gcDist(best.lat, best.lon, p.at.lat, p.at.lon) <= gcDist(p.sideAt.lat, p.sideAt.lon, p.at.lat, p.at.lon) + 3000);
       if (apprSide) { best.lat = p.sideAt.lat; best.lon = p.sideAt.lon; best.posT = m.t; best.tFix = m.t; best.uncert = 12; best.loose = true;
         best.hdg = gcBearing(best.lat, best.lon, p.at.lat, p.at.lon); best.hdgSrc = 'text'; best.obs.push({ h: best.hdg, t: m.t, ch: m.channel || '?', to: p.at.nm, toLL: [p.at.lon, p.at.lat], key: m.key });
         best.place = '→ ' + p.at.nm; best.advBy = (best.advBy || 0) + 1; whyAdd(best, m, 'підлітає з боку (' + p.sideAt.nm + ') · курс → ' + p.at.nm, p.text || m.text); }
+      /* v4.99.1 · ОЦІНКА ЗАБІГЛА НАПЕРЕД (03.12, 12:01–12:02: «черговий повз бровари буде» → ціль «на підльоті до Броварів»; за хвилину «підлітає,
+         димерка» — а Димерка ДАЛІ від Києва: ціль розверталась назад на Димерку й «стрибала»). Ціль, чиє місце — лише «підлітає до X» (жодної
+         справжньої засічки), а новий «підлітає до Y» лежить далі від Києва, ніж X: вона до X ще не дійшла. Ставимо її на підльоті до Y з того
+         боку, звідки вона йде (лінія X → Y далі за Y), курс — через Y на X; хибна точка в X зі сліду зникає. */
+      else if (kyLoc && best.appr && best.hdgSrc !== 'trail' && best.hdgSrc !== 'user' && (best.pts || []).length <= 1 && dd > 4 &&
+               gcDist(50.45, 30.52, p.at.lat, p.at.lon) > gcDist(50.45, 30.52, best.lat, best.lon) + 3000) {
+        const bOut = gcBearing(best.lat, best.lon, p.at.lat, p.at.lon), q = gcDest(p.at.lat, p.at.lon, bOut, 5);
+        best.lat = q.lat; best.lon = q.lon; best.posT = m.t; best.tFix = m.t; best.uncert = 10; best.loose = true; best.kf = null; best.pts = []; best.ts = []; best.fixLL = null; best.fixT = 0; best.fixMsgT = 0;
+        best.hdg = (bOut + 180) % 360; best.hdgSrc = 'text'; best.obs.push({ h: best.hdg, t: m.t, ch: m.channel || '?', to: p.at.nm, toLL: [p.at.lon, p.at.lat], key: m.key });
+        best.place = '→ ' + p.at.nm; best.advBy = (best.advBy || 0) + 1;
+        whyAdd(best, m, 'ще підлітає до ' + p.at.nm + ' — оцінку пересунуто назад (попередня забігла наперед)', p.text || m.text, [q.lon, q.lat]); estPt(best, q, m.t); }
       else if (kyLoc) { const run = Math.min(dd - 7, v * Math.max(dtH, 1 / 60) + 12);
         if (run >= 2) { const q = gcDest(best.lat, best.lon, gcBearing(best.lat, best.lon, p.at.lat, p.at.lon), run);
           best.lat = q.lat; best.lon = q.lon; best.posT = m.t; best.tFix = m.t; best.uncert = Math.max(Math.min(best.uncert || 12, 12), 8); best.loose = !realFix;   // ціль із засічками лишає свій слід видимим
@@ -10877,7 +10952,7 @@ function txtAttach0(m, p, noCreate, force, assigned) {
          (якщо встигла б на крейсерській ×1,3 + 10 км): ставимо її на Y, Y — у слід, курс → X. 08.11, 09:32–09:51: пара з Чернігівщини
          «на Згурівку/Баришівку» → eRadarrua «2 на Березань» → kpszsu «на Ржищів» → «на Обухів» стояла під Згурівкою з курсом 196°.
          Не встигла — зсув до Y на 0,7 × швидкість × час, курс уже на X. Не для області і не для київських моніторів (kyLoc) */
-      else if (!p.at.region && !kyLoc && dd > 8 && best.toLL && best.toName && (!realFix || (best.toT && best.toT > (best.fixMsgT || 0))) && gcDist(best.toLL[1], best.toLL[0], p.at.lat, p.at.lon) > 3000 && gcDist(best.toLL[1], best.toLL[0], best.lat, best.lon) > 3000 && dtH >= 1 / 60) {
+      else if (!p.at.region && !kyLoc && !p.sideAt /* v4.99.1: сказано бік підходу («на Прилуки зі сходу») — попередній пункт «не проходимо»: зсув до нього заносив ціль на протилежний бік (03.12, 11:43) */ && dd > 8 && best.toLL && best.toName && (!realFix || (best.toT && best.toT > (best.fixMsgT || 0))) && gcDist(best.toLL[1], best.toLL[0], p.at.lat, p.at.lon) > 3000 && gcDist(best.toLL[1], best.toLL[0], best.lat, best.lon) > 3000 && dtH >= 1 / 60) {
         /* ціль зі справжньою засічкою: «куди» старіше за засічку не рахується (07.11, 03:19: «на Харків з півночі» до цілі на Пʼятихатках
            «проходило» Краснопавлівку за 103 км); і для неї межа — без запасу й не далі 60 км */
         const Y = best.toLL, dPrev = gcDist(best.lat, best.lon, Y[1], Y[0]) / 1000, reach = realFix ? Math.min(60, v * dtH * 1.1) : v * dtH * 1.3 + 10;   /* v4.48: «Любеч пройдено 20 км за 2 хв» (600 км/год) — ні */
@@ -10917,7 +10992,9 @@ function txtAttach0(m, p, noCreate, force, assigned) {
        справжньої засічки і минуло ≥45 с */
     if (best.toName && best.toName !== p.at.nm && best.toLL && !p.at.region && best.toT && m.t - best.toT >= 45000 && !(best.fixMsgT && best.fixMsgT >= best.toT) && gcDist(best.toLL[1], best.toLL[0], p.at.lat, p.at.lon) > 2000 &&
         /* лише коли ціль фізично могла дійти до попереднього пункту (швидкість роду +30 %, +10 км) — інакше летить далі, як летіла */
-        gcDist(best.lat, best.lon, best.toLL[1], best.toLL[0]) / 1000 <= (trIsJet(best) ? 650 : best.fam === 'fast' ? 900 : 200) * 1.3 * Math.max(0, m.t - (best.posT || best.toT)) / 3600e3 + 10) {
+        gcDist(best.lat, best.lon, best.toLL[1], best.toLL[0]) / 1000 <= (trIsJet(best) ? 650 : best.fam === 'fast' ? 900 : 200) * 1.3 * Math.max(0, m.t - (best.posT || best.toT)) / 3600e3 + 3 &&
+        /* v4.99.1 · …і коли новий пункт не веде назад: злам у попередньому пункті понад 100° — не «пройдено», а звернула раніше (широка дуга з місця, де є). Запас на «дійшла» — 3 км (було 10: ціль за 10 км від Броварів «проходила» їх за 45 с) */
+        !(gcDist(best.lat, best.lon, best.toLL[1], best.toLL[0]) > 2000 && angDiff(gcBearing(best.lat, best.lon, best.toLL[1], best.toLL[0]), gcBearing(best.toLL[1], best.toLL[0], p.at.lat, p.at.lon)) > 100)) {
       const q = best.toLL.slice(); best.pts.push(q); best.ts.push(m.t); if (best.pts.length > TRAIL_CAP) { best.pts.shift(); best.ts.shift(); }
       (best.via = best.via || []).push({ ll: q, nm: best.toName, t: m.t }); if (best.via.length > 24) best.via.shift();
       best.lat = q[1]; best.lon = q[0]; best.posT = m.t; best.fixLL = q.slice(); best.fixMsgT = m.t; best.fixCh = m.channel || '?'; best.place = best.toName; best.uncert = 6; best.kf = null;
@@ -10963,10 +11040,16 @@ function txtAttach0(m, p, noCreate, force, assigned) {
     if (p.alt != null) { best.alt = p.alt; best.altT = m.t; }
     if (p.spd) best.spd = p.spd;
     if (p.fast) best.fast = true;
+    /* v4.99.1 · ОЦІНКА «З БОКУ» НЕ ВІДКИДАЄ ЦІЛЬ НАЗАД (03.12, 12:01 @kpszsu «Харківщина: реактивні БпЛА курсом на Ізюм зі сходу» — ціль уже була над
+       Ізюмом, а «точка підходу зі сходу» за 15 км відкинула її назад: на мапі — петля з різким розворотом). Ціль зі свіжим місцем (≤15 хв), яка вже
+       не далі від названого пункту, ніж сама точка підходу, лишається де була; пост лише підтверджує її й дає «куди». */
+    const estSide = !!(p.at.est && p.to && !p.to.region && best.last && best.lat != null && m.t - (best.posT || best.last) <= 15 * 60000 && m.t >= (best.posT || best.last) - 60e3 &&
+      gcDist(best.lat, best.lon, p.to.lat, p.to.lon) <= gcDist(p.at.lat, p.at.lon, p.to.lat, p.to.lon) + 3000);
     /* v3.19 · засічка — на «запізнення каналу» раніше за пост; фільтр оновлюється її похибкою */
     { const qf = KF_Q[(sub === 'jet' || best.sub === 'jet') ? 'jet' : fam] || 0.04, r = kfRof(Object.assign({ loose: p.loose }, p.at), m.channel), tF = coarse ? m.t : m.t - chrLag(m.channel), rCh = m.channel;
       const vS = KF_V[sub === 'jet' ? 'jet' : sub === 'recon' ? 'recon' : fam] || 3, vT = hdg != null ? vS : 0;
-      if (!best.kf) best.kf = kfInit(p.at.lat, p.at.lon, tF, r, vS, hdg, vT);
+      if (estSide && best.kf) { /* оцінка «з боку» — фільтр не чіпаємо */ }
+      else if (!best.kf) best.kf = kfInit(p.at.lat, p.at.lon, tF, r, vS, hdg, vT);
       else if (tF >= best.kf.t - 60e3 && !lateFix) best.kf = kfUpd(best.kf, Math.max(tF, best.kf.t), p.at.lat, p.at.lon, r, qf);
       /* v4.43 · той самий пункт від каналу, що відстає більше, не «відкочує» час засічки назад (модель стрибала назад на 10–30 с шляху) */
       const sameFix = best.fixLL && gcDist(best.fixLL[1], best.fixLL[0], p.at.lat, p.at.lon) <= 1500;
@@ -10985,7 +11068,7 @@ function txtAttach0(m, p, noCreate, force, assigned) {
     const estFrom = p.at.est && p.from && p.from.region && best.fixLL && best.fixMsgT && m.t - best.fixMsgT <= 6 * 60000 && gcDist(best.fixLL[1], best.fixLL[0], p.at.lat, p.at.lon) > 8000;
     /* v4.78 · «на правий», «над лівим», «по Києву» — не місце: ціль зі свіжою (≤5 хв) названою засічкою не стрибає в центр берега (23.11) */
     const bankVague = /^(?:Київ|Правий берег|Лівий берег)$/.test(p.at.nm || '') && best.fixT && m.t - best.fixT < 5 * 60000;
-    const keepFix = bankVague || lateFix || vaguer || vagueCity || estOverX || estFrom || (coarse && best.fixT && m.t - best.fixT < 12 * 60000 && gcDist(best.lat, best.lon, p.at.lat, p.at.lon) / 1000 <= unc);
+    const keepFix = bankVague || lateFix || vaguer || vagueCity || estOverX || estFrom || estSide || (coarse && best.fixT && m.t - best.fixT < 12 * 60000 && gcDist(best.lat, best.lon, p.at.lat, p.at.lon) / 1000 <= unc);
     if (estFrom && p.to && !p.to.region) { best.hdg = gcBearing(best.fixLL[1], best.fixLL[0], p.to.lat, p.to.lon); best.hdgSrc = 'text'; }
     /* v4.59 · місце з поста грубіше за наявне («на сході Житомирщини, курс на Коростень») — позицію не чіпаємо, але КУРС НА НАЗВАНИЙ ПУНКТ беремо
        (11.11, 04:31: курс лишався 31°, мав бути ≈275°). Не для запізнілої засічки, курсу вручну і свіжого (≤3 хв) курсу з руху */
@@ -17742,6 +17825,14 @@ function turnRate(spec){
 }
 /* Політ із розворотом: від точки ll з курсом h0 — дугою з кутовою швидкістю w (°/с) до курсу h1, далі прямо; sec — секунд польоту.
    Повертає [lon, lat, курс у цей момент] */
+/* v4.99.1 · ШИРОКА ДУГА (рішення 03.12: «Не зрозумілі різкі розвороти цілей. Таке утворювати, якщо про це кажуть повідомлення (розвернувся /
+   розворот / 180). Від останньої засічки ціль курсує далі, як утворювалась би дуга» → «Широка дуга, без різкого зламу»).
+   Фізичний доворот реактивного дрона — радіус ≈0,8 км: на мапі області це злам на місці. Якщо про розворот у постах не сказано, ціль
+   довертає широко — радіус від 2,2 км (шахед) до ≈4,5 км (реактивна; кутова швидкість v / R). Сказано «розвернувся» (≤3 хв тому) — довертає як може за ТТХ. */
+function saidTurn(t, now){ return !!(t && t.man === 'turn' && t.manT && now - t.manT <= 3 * 60000 && now >= t.manT - 60e3); }
+function wideRate(spec, vKmh, t, now){ var w = turnRate(spec); if(saidTurn(t, now)) return w;
+  var v = Math.max(120, vKmh || (spec && spec.speed) || 200), R = Math.max(2.2, v / 100);   // радіус, км: шахед ≈2,2, реактивна ≈4,5
+  return Math.max(0.5, Math.min(w, v / 3600 / R * 180 / Math.PI)); }
 function arcPath(ll, h0, h1, vKmh, w, sec){
   var r = Math.PI / 180, d = ((h1 - h0 + 540) % 360) - 180, s = d < 0 ? -1 : 1, Tt = Math.abs(d) / w, v = vKmh / 3600, x = 0, y = 0, h = h0;
   var t1 = Math.min(sec, Tt);
@@ -17803,7 +17894,7 @@ Smoother.prototype.hdg = function(id, want, now, rate){
   return s.hdg;
 };
 
-KostylLayer._phys = {turnRate:turnRate, arcPath:arcPath, bezGlide:bezGlide, curveTrail:curveTrail};   // v4.50 · для тестів
+KostylLayer._phys = {turnRate:turnRate, wideRate:wideRate, saidTurn:saidTurn, arcPath:arcPath, bezGlide:bezGlide, curveTrail:curveTrail};   // v4.50 · для тестів
 
 /* v4.08 · вигляд цілей: {clean:true|false, sel:id|null} */
 KostylLayer.prototype.setView = function(o){
@@ -18893,7 +18984,7 @@ KostylLayer.prototype.bindFeed = function(feed, opts){
             /* v4.50 · новий курс без засічки — ціль ДОВЕРТАЄ дугою (ω за класом і швидкістю), а не ламає шлях під кутом */
             /* v4.78 · «курсом на X» — модель цілиться в X ЗІ СВОГО місця, а не летить паралельно лінії «засічка → X» повз пункт */
             var hAim = hT; if(t.toLL && t.hdgSrc !== 'trail' && km(G.anc.ll, t.toLL) > 3 && t.fixLL && Math.abs(((N.bearing(t.fixLL, t.toLL) - hT) % 360 + 540) % 360 - 180) < 25) hAim = N.bearing(G.anc.ll, t.toLL);
-            var aH = G.anc.h != null ? G.anc.h : hAim, pA = arcPath(G.anc.ll, aH, hAim, DRx.v, turnRate(itO && itO.spec), remMs / 1000);
+            var aH = G.anc.h != null ? G.anc.h : hAim, pA = arcPath(G.anc.ll, aH, hAim, DRx.v, wideRate(itO && itO.spec, DRx.v, t, now), remMs / 1000);
             hArc = pA[2]; pA = clipUA(G.anc.ll, [pA[0], pA[1]]);
             if(t.destLL && !t.dense && km(G.anc.ll, pA) > km(G.anc.ll, t.destLL)) pA = t.destLL.slice();
             pT = [pA[0], pA[1]];
@@ -18922,11 +19013,14 @@ KostylLayer.prototype.bindFeed = function(feed, opts){
         var hEnd = hArc != null ? hArc : hT, hNow = hEnd, dP = km([G.lon, G.lat], pT);
         if(dP > 60 || !(dP > 0.03)){ G.lon = pT[0]; G.lat = pT[1]; G.chase = false; }
         else if(dtS > 0){
-          var vGo = Math.max(vB0, dP / 4 * 3600), stepKm = vGo * dtS / 3600;
+          /* v4.99.1 · до нової засічки модель летить дугою, а не «стрибає з розворотом на місці»: наздоганяє не швидше ніж утричі за свою
+             швидкість (але будь-який розрив закриває за ≤12 с), а радіус довороту — найширший, з яким вона ще влучає в точку (≈ половина
+             відстані до неї). Було: розрив закривався за 4 с із радіусом у третину відстані — 5 км убік за 4 с читалось як злам. */
+          var sharp = saidTurn(t, now), vGo = Math.max(vB0, sharp ? dP / 4 * 3600 : Math.min(dP / 4 * 3600, Math.max(vB0 * 3, dP / 12 * 3600))), stepKm = vGo * dtS / 3600;
           if(stepKm >= dP){ G.lon = pT[0]; G.lat = pT[1]; G.chase = false; }
           else { var brP = N.bearing([G.lon, G.lat], pT), h0 = G.hc != null ? G.hc : brP, dH = ((brP - h0) % 360 + 540) % 360 - 180;
             /* радіус довороту не більший за третину відстані до точки — модель не кружляє довкола неї */
-            var wMax = Math.max(turnRate(itO && itO.spec) * 3, vGo / 3600 / Math.max(0.3, dP / 3) * 180 / Math.PI) * dtS;
+            var wMax = (sharp ? Math.max(turnRate(itO && itO.spec) * 3, vGo / 3600 / Math.max(0.3, dP / 3) * 180 / Math.PI) : vGo / 3600 / Math.max(0.25, dP / 2.15) * 180 / Math.PI) * dtS;
             var hS = h0 + Math.max(-wMax, Math.min(wMax, dH)); hS = (hS % 360 + 360) % 360;
             var qS = N.dest(G.lon, G.lat, hS, stepKm); G.lon = qS[0]; G.lat = qS[1]; hNow = hS; G.chase = true; } }
         else if(G.chase && G.hc != null) hNow = G.hc;
@@ -30776,7 +30870,7 @@ const MARKUP = `
 
   <footer id="statusbar">
     <span id="sb-who" title="зараз на сайті" aria-label="зараз на сайті"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><b id="who-n">—</b></span><span class="led" id="led"></span><span class="pfx">&gt;</span><span id="st-txt">ініціалізація…</span>
-    <span id="sb-ver" title="ПЛЮСІК · версія">✙ v4.99</span>
+    <span id="sb-ver" title="ПЛЮСІК · версія">✙ v4.99.1</span>
     <span class="grow"></span><span id="z-ro"></span><button type="button" id="sb-fps" class="ok" title="кадри за секунду · тап — ощадний режим">0 fps</button><span id="sb-net">●</span><button type="button" id="sb-set" aria-label="налаштування" title="налаштування"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg></button>
   </footer>
 
@@ -41113,7 +41207,7 @@ function rfMap(){if(!map||!map.getStyle()||!window.KostylRf)return;const C=rfCfg
     const KC=['match',['get','kind'],'mis','#ff5a4d','uav','#f0a23c','prob','#b98a4a','#a3a29c'];
     map.addLayer({id:'rf-fill',type:'fill',source:'rf',filter:['==',['get','k'],'reg'],paint:{'fill-color':KC,'fill-opacity':['match',['get','kind'],'mis',.3,'prob',.1,.2]}});
     map.addLayer({id:'rf-line',type:'line',source:'rf',filter:['==',['get','k'],'reg'],paint:{'line-color':KC,'line-width':['match',['get','kind'],'prob',1,1.4],'line-opacity':['match',['get','kind'],'prob',.55,.9]}});
-    map.addLayer({id:'rf-path',type:'line',source:'rf',filter:['==',['get','k'],'path'],layout:{'line-cap':'round'},paint:{'line-color':['match',['get','kind'],'mis','#ffb1a8','#ffd596'],'line-width':['interpolate',['linear'],['zoom'],3,1.3,7,2.4],'line-dasharray':[2.2,1.6],'line-opacity':.95}});
+    map.addLayer({id:'rf-path',type:'line',source:'rf',filter:['==',['get','k'],'path'],layout:{'line-cap':'round'},paint:{'line-color':['match',['get','kind'],'mis','#ffb1a8','#ffd596'],'line-width':['interpolate',['linear'],['zoom'],3,.7,7,1.2,10,1.6],'line-dasharray':[3,2.4],'line-opacity':.8}});   /* v4.99.1 · тонший пунктир шляху українських БпЛА (рішення 03.12) */
     map.addLayer({id:'rf-parr',type:'symbol',source:'rf',filter:['==',['get','k'],'path'],layout:{'symbol-placement':'line','symbol-spacing':70,'text-field':'›','text-font':['literal',['Onest Regular']],'text-size':17,'text-keep-upright':false,'text-allow-overlap':true,'text-ignore-placement':true},paint:{'text-color':['match',['get','kind'],'mis','#ffb1a8','#ffd596'],'text-halo-color':'#0b0b0a','text-halo-width':1.2}});
     map.addLayer({id:'rf-ent',type:'circle',source:'rf',filter:['==',['get','k'],'ent'],paint:{'circle-radius':3.5,'circle-color':'#0b0b0a','circle-stroke-color':['match',['get','kind'],'mis','#ffb1a8','#ffd596'],'circle-stroke-width':1.6}});
     map.addLayer({id:'rf-fire',type:'circle',source:'rf',filter:['==',['get','k'],'fire'],paint:{'circle-radius':['interpolate',['linear'],['get','frp'],8,2.5,60,5,300,8],'circle-color':'#ff7a2e','circle-opacity':['interpolate',['linear'],['get','age'],0,.95,12,.6,24,.35],'circle-stroke-color':'#0b0b0a','circle-stroke-width':.8}});
