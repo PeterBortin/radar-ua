@@ -8090,7 +8090,7 @@ function typeGuess0(ch, text, t) {
   /* v4.73 · НОВИНА ПРО ПУСК — НЕ НИТКА (20.11, 05:19 @kyiv_airdef «здійснено пуск крилатих ракет з 7-ми бортів ту-95мс» → «На район Єрківці йде,
      2100» ставав ракетою, а «На Переяслав» — балістикою). Пости про пуски, носіїв, очікування й загрози тип нитці не дають */
   const NOTICE = /пуск|запустил|борт|очіку|загроз|рубеж|маневр|понад\s+\d+\s+ракет|до\s+\d+\s*(?:шт|од|ракет)/i;
-  let prev = null; for (const m of MSGS.items) if (m.channel === ch && m.type && !m.news && (m.type === 'ballistic' || m.type === 'hypersonic' || !NOTICE.test(m.text || '')) && t - m.t > 0 && t - m.t <= 25 * 60000 && (!prev || m.t > prev.t)) prev = m;   // v4.43: найсвіжіший, а не перший у списку
+  let prev = null; for (const m of MSGS.items) if (m.channel === ch && m.type && !m.news && (m.type === 'ballistic' || m.type === 'hypersonic' || !NOTICE.test(m.text || '')) && !(m.type === 'kab' && ops) /* v4.99: КАБ — подія, а не ціль у русі: «Снова повернул, курс Коротич» після «КАБ на Приколотное» — не КАБ */ && t - m.t > 0 && t - m.t <= 25 * 60000 && (!prev || m.t > prev.t)) prev = m;   // v4.43: найсвіжіший, а не перший у списку
   if (prev) return prev.type;   // нитка каналу: про те саме, що й щойно
   return form ? 'uav' : null;
 }
@@ -8437,6 +8437,11 @@ function msgLookup(tokens, i) {
     const t2 = tokens.slice(); t2[i] = ru(w1); if (w2) t2[i + 1] = /^И|[ыэёъ]/.test(w2) ? ru(w2) : w2; t2.__ru = true;
     if (t2[i] !== w1) return msgLookup(t2, i);
   }
+  /* v4.99 · ІМЕННИК — НЕ ПРИКМЕТНИК (03.12, 03:08 @kpszsu «Реактивний БпЛА на Харків із заходу»: стем «харків» збігся і з містом Харків, і з
+     київським масивом «Харківський»; користувач у Києві — «ближчий» масив вигравав, і ціль ставала над Києвом). Слово в пості — іменник
+     («Харків», «Бровари»), а серед кандидатів є пункт-іменник: пункти-прикметники («Харківський», «Броварський») — не воно. */
+  { const ADJ = /(ськ|цьк|зьк)(ий|а|е|і)$/i, tokAdj = /(ськ|цьк|зьк)[а-яіїєґ]*$/i.test(w1 || ''), first = o => String(o.g.nm || '').split(/[\s-]+/)[0];
+    if (!tokAdj && ded.length > 1 && ded.some(o => o.len === 1 && !ADJ.test(first(o)))) { const f = ded.filter(o => o.len === 2 || !ADJ.test(first(o))); if (f.length) return f; } }
   return ded;
 }
 
@@ -8538,7 +8543,9 @@ function msgResolve(cands, text, me) {
     const withD = cands.map(c => ({ c, d: gcDist(me.lat, me.lon, c.g.lat, c.g.lon) }))
       .sort((a, b) => a.d - b.d);
     // найближчий беремо лише коли він справді поруч, а другий — далеко
-    if (withD[0].d < 250000 && withD[1].d > withD[0].d * 2.5) return withD[0].c.g;
+    /* v4.99 · …але не проти великого міста: «на Харків», «на Дніпро», «на Суми» — це місто, хоч би поруч зі мною було однойменне село чи масив */
+    const bigFar = cands.filter(c => c !== withD[0].c && !c.g.g2 && c.g.pop >= 100000 && c.g.pop >= (withD[0].c.g.pop || 0) * 3);
+    if (!bigFar.length && withD[0].d < 250000 && withD[1].d > withD[0].d * 2.5) return withD[0].c.g;
   }
   const byPop = cands.slice().sort((a, b) => b.g.pop - a.g.pop);
   if (byPop[0].g.pop >= byPop[1].g.pop * 3 && byPop[0].g.pop >= 20000) return byPop[0].g;
@@ -9066,9 +9073,35 @@ function msgCivic(text) {
 /* v4.90 · ознаки обстановки для білого списку: слово руху / події або «тип … на / над / біля Пункт» */
 const NEWS_CUE = /заходит|до\s+вас|розверн|заліта|зал[её]т|лет[ия]т|пролета|проліта|наближа|пряму[єю]|рухаєт|рухают|в\s+районі|у\s+районі|в\s+районе|поблизу|завернул|довернул|развернул|в\s+сторону|(?:в|у)\s+напрямку|з\s+(?:півночі|півдня|заходу|сходу|моря|акваторії)|зі\s+сходу|із\s+заходу|с\s+(?:севера|юга|востока|запада|моря)|пуск|зліт|взл[её]т|загроз|увага|уважно|вибух|взрыв|тривог|відбій|отбой|мінус|збит|сбит|далее|далі\s|підліта|дорозвідк|чисто/i;
 const NEWS_TYPLACE = /(?:бпла|безпілотн|ракет[аиуы]?(?![а-яіїєґ])|шахед|шаболд|реактив|(?:^|[^а-яіїєґ])каб|(?:^|[^а-яіїєґ])фаб|бандерол|балісти|мопед|ударн|геран|(?:^|[^а-яіїєґ])кр(?![а-яіїєґ]))[^\n]{0,48}\s(?:на|над|біля|через|до|к|возле)\s+(?:н\.\s?п\.\s?)?[А-ЯІЇЄҐ]/i;
+/* ═══ v4.99 · ПРОГНОЗ І «НЕ ОБСТАНОВКА» (рішення 03.12: «пропрацювати, коли алгоритм сприймає пости новин за пуски, ураження або цілі» —
+   «У журнал як "прогноз", без мапи») ═══
+   Запис 03.12: «В період 4:00-7:00 можливе застосування 8х Искандер-К з Курщини по м.Київ» (@AIRmonitor) — ціль над Києвом; «Визначені імовірні цілі
+   для удару БР: Південний міст…» — загроза й мости; «Протягом ночі імовірність масованого обстрілу — низька. Балістична загроза на середньому рівні»
+   (@radar_ukr) — «пуск балістики»; довгий допис @eRadarrua про мобільні групи — ціль; «Київ 💔 / 2 Грудня 2026» — ціль; «Статистика тривог» — тривога.
+   msgForecast — прогноз / попередження наперед: рядок у журналі з позначкою «прогноз», без цілей, пусків і значків на мапі.
+   msgChatter — не обстановка взагалі (статистика, огляд «ситуація на ГГ:ХХ», співчуття з датою, довгий допис-роздум): ніде не показуємо. */
+const FORE_RX = new RegExp([
+  "(?:^|[^а-яіїєґ])(?:в|у)\\s+період\\s+(?:з\\s+)?\\d{1,2}[:.]\\d{2}\\s*(?:[-–—]|до)\\s*\\d{1,2}[:.]\\d{2}",
+  "можлив\\S*\\s+застосуван\\S*[^\\n]{0,60}(?:\\d{1,2}[:.]\\d{2}|вночі|вранці|зранку|ввечері|найближч|протягом|упродовж)",
+  "(?:визначен\\S*|попередньо)\\s+(?:\\S+\\s+){0,2}ціл[іь]\\s+(?:для|удару)", "[ій]мовірн\\S*\\s+ціл[іь]\\s+(?:для|удару)",
+  "[ій]мовірність\\s+(?:\\S+\\s+){0,2}(?:обстріл|удар|атак|пуск|застосув)", "загроз\\S*\\s+(?:\\S+\\s+){0,3}на\\s+(?:низьк|середн|висок)\\S*(?:\\s*\\/\\s*\\S+)?\\s+рівн",
+  "варто\\s+проговорити", "існують\\s+(?:\\S+\\s+){0,3}(?:попереджен|факт)", "ворож\\S*\\s+план\\S*\\s+на\\s+уражен", "планують\\s+провести\\s+ніч",
+  "не\\s+відмічаємо\\s+ознак", "станом\\s+на\\s+цю\\s+мить", "в\\s+разі\\s+змін\\s*[-–—]?\\s*будемо\\s+повідомляти"].join('|'), 'i');
+function msgForecast(text) { const t = String(text || ''); if (!t || /^✚ вручну · /.test(t)) return false; return FORE_RX.test(t); }
+const UA_MONTH = '(?:січня|лютого|березня|квітня|травня|червня|липня|серпня|вересня|жовтня|листопада|грудня)';
+function msgChatter(text) { const t = String(text || '').trim(); if (!t || /^✚ вручну · /.test(t)) return false;
+  if (/статистика\s+тривог|📊/i.test(t)) return true;
+  if (/(?:^|\n)[^\n]{0,12}ситуація\s+(?:станом\s+)?на\s+\d{1,2}[:.]\d{2}/i.test(t)) return true;                       // огляд «Ситуація на 23:00»: авіація / БпЛА / флот
+  const L = t.split(/\n+/).map(l => l.trim()).filter(Boolean);
+  /* співчуття / дата: «Київ 💔 / 2 Грудня 2026» — короткий пост, де є серце чи свічка або рядок-дата, і жодного слова руху чи типу цілі */
+  if (t.length <= 80 && (/[💔🕯🖤😢😭🙏]/u.test(t) || L.some(l => new RegExp('^\\d{1,2}\\s+' + UA_MONTH + '(?:\\s+\\d{4})?\\.?$', 'i').test(l))) && !MOVE_RX.test(t) && !/бпла|шахед|реактив|ракет|баліст|каб|курс|мінус|збит|упал|впав/i.test(t)) return true;
+  /* довгий допис-роздум: від 500 знаків, щонайменше два абзаци по 140+ знаків, і це не перелік «область: / курсом на …» */
+  if (t.length >= 500 && L.filter(l => l.length >= 140).length >= 2 && L.filter(l => l.length <= 60 && /курсом|(?:^|\s)на\s+[А-ЯІЇЄҐ]|(?:^|\s)над\s+[А-ЯІЇЄҐ]/.test(l)).length < 2) return true;
+  return false; }
 function msgIsNews(text) {
   const t = String(text || '').trim(); if (!t) return false;
   if (/^✚ вручну · /.test(t)) return false;   // v4.92: ціль, поставлена рукою
+  if (msgChatter(t) || msgForecast(t)) return true;
   if (msgCivic(t)) return true;
   /* v4.91 · ПРОГНОЗ І КОМЕНТАР — НЕ ОБСТАНОВКА (01.12, 09:07 @kyiv_airdef «Орієнтовний час підльоту крилатих ракет у разі підтвердження пусків: Суми - 10:10 /
      Харків 10:20 / Дніпро - 10:40» поставив три ракети за півтори години до прильоту; 11:28 «На підступах до Києва авіація відмінно справляється з КР» —
@@ -9180,6 +9213,8 @@ function kyivFix(w) {
 const RU_DIALECT = [
   [/(^|[^а-яіїєґ])р\.?\s*шаболд[а-яіїєґ]*/gi, '$1реактивний БпЛА'], [/(^|[^а-яіїєґ])шаболд[а-яіїєґ]*/gi, '$1БпЛА'], [/бляд[еи]рол[а-яіїєґ]*/gi, 'Бандероль'],
   [/бпла\s+неизвестного\s+(?:типа|вида)/gi, 'БпЛА'], [/неизвестн[а-яіїєґ]+\s+(?:типа|вида)/gi, ''],
+  /* v4.99 · 03.12: «Далее Ольшаны» ставало Ольшанським на Миколаївщині, «на Ольховку» губилось: російське «Ольш-/Ольх-» = українське «Вільш-/Вільх-» */
+  [/(^|[^а-яіїєґ])Ольшан(?:ы|ах|ам|ами|и)?(?![а-яіїєґ])/g, '$1Вільшани'], [/(^|[^а-яіїєґ])Ольховк[а-яіїєґ]*/g, '$1Вільхівка'],
   [/(^|\n)\s*вторая\s+/gi, '$1ще одна '], [/(^|\n)\s*ещ[её]\s+одна\s+/gi, '$1ще одна '],
   /* «Далее X», «Эта на X» у монітора прольоту — ціль уже над X (а не лише курс): позиції йдуть одна за одною, курс — із руху */
   [/(^|\n)\s*(?:эта\s+)?(?:снова\s+)?далее\s+(?:на\s+|в\s+сторону\s+|в\s+направлении\s+)?/gi, '$1далі над '],
@@ -12652,6 +12687,7 @@ window.KostylMonitor = {
     const tr = TXT.tracks.find(x => !before.has(x.id) && x.creator === MAN_CH) || TXT.tracks.filter(x => x.chT && x.chT[MAN_CH]).sort((a, b) => b.last - a.last)[0];
     return tr ? 'tx:' + String(tr.id).replace(/^tx:/, '') : null; },
   MAN_CH: MAN_CH,
+  isForecast: msgForecast, isChatter: msgChatter,
   gaz: gazNamed, parse: msgParseAll, parseAll: msgParseAll, parseOne: msgParse, inject: function(list){ try{ msgsApply((list || []).map(msgNorm).filter(Boolean), false); }catch(e){} }, fetchAll: fetchAll, merge: merge, fetchText: fetchText,
   chBase: function(ch){ const k = String(ch || '').toLowerCase(); return ROLE_BASE[k] || (MSG_OFFICIAL.test(k) ? 'official' : 'full'); }, CH_DROP: CH_DROP, CH_ALERT: CH_ALERT,
   trackSnap: trackSnap, trackRestore: trackRestore, rings: ringsOut,   setTextSource: setTextSource, textSource: function(){ return TXTSRC; }, textTracks: function(){ return TXT.tracks; }, userSplit: function(id, wi){ const tr = TXT.tracks.find(t => t.id === id); return tr ? userSplit(tr, wi, null, Date.now()) : null; }, _norm: msgNorm, _apply: msgsApply, _targets: msgTargets, _bx: function(){ return BX.ev; }, kab: kabOut, kabTargets: kabTargets, kabEdit: kabEdit, dirs: dirOut, setCarrierHint: setCarrierHint, modelOf: modelOf, segState: segState, ST_UK: ST_UK, decisions: function(){ return TXT.dec.slice(); }, chRole: chRole, chRoleSet: chRoleSet, ROLES: ROLES, ROLE_UK: ROLE_UK, recent: function(n){ return MSGS.items.slice().sort((a, b) => b.t - a.t).slice(0, n || 50).map(m => ({ ch: m.channel, t: m.t, text: String(m.text || ''), key: m.key, official: !!m.official, used: !!(m.att && Object.keys(m.att).length) })); }, kabTot: function(){ return KAB_TOT.map(d => ({ n: d[0], ll: [d[2], d[1]] })); }, _kb: function(){ return KB.ev; }, threatLevels: threatLevels, cityClear: cityClear, userEdit: userEdit, nearPlace: nearPlace, oblAt: oblAt, oblGap: oblGap, OBL_NAMES: MSG_OBL.map(r => r[0]), placeLL: function(nm){ const L = gazNamed().filter(g => g.nm === nm).sort((x, y) => (y.pop || 0) - (x.pop || 0)); return L[0] ? [L[0].lon, L[0].lat] : null; }, typeTok: msgTypeTok, chr: chr, chrScore: chrScore, chrAll: function(){ return CHR; }, chrSave: function(){ chrSave(); }, msgsByKey: function(keys){ return MSGS.items.filter(m => keys.indexOf(m.key) >= 0); }, setCorridors: setCorridors, corrHdg: corrHdg, hromadaPt: hromadaPt, isNews: msgIsNews, migLines: MIG_LINES,
@@ -13474,7 +13510,7 @@ function parse(m){
 
 /* ── сховище подій ── */
 var KEY = 'kostyl.atk.v1', KEEP_MS = 24 * 3600e3;
-var A = {ev:[], seenMsg:{}, seenTrk:{}, waves:{}, t0:0, onEvent:null, onChange:null};
+var A = {ev:[], seenMsg:{}, seenTrk:{}, waves:{}, t0:0, onEvent:null, onChange:null, onForecast:null};
 function load(){
   try{
     var j = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -13548,6 +13584,14 @@ function feedMessages(items, history){
     var k = (m.key || (m.channel + '|' + m.t + '|' + String(m.text).slice(0, 60)));
     if(A.seenMsg[k]) return;
     A.seenMsg[k] = m.t || Date.now();
+    /* v4.99 · ПРОГНОЗ — НЕ ПУСК І НЕ ЗАГРОЗА (рішення 03.12: «У журнал як "прогноз", без мапи»). «Протягом ночі імовірність масованого обстрілу —
+       низька. Балістична загроза на середньому рівні» ставало «пуском балістики», «Визначені імовірні цілі для удару БР» — загрозою.
+       Прогноз — лише рядок у журналі (A.onForecast), огляд / статистика / допис-роздум — нікуди. Відбій і ПС ЗСУ йдуть як завжди. */
+    try { var KM = typeof window !== 'undefined' && window.KostylMonitor;
+      if(KM && KM.isChatter && !m.official && KM.isChatter(m.text)) return;
+      if(KM && KM.isForecast && KM.isForecast(m.text) && !RX.clear.test(en2uk(lc(m.text)))){
+        if(!history && A.onForecast) try{ A.onForecast({t:m.t || Date.now(), src:m.channel || 'монітори', text:String(m.text).slice(0, 220)}); }catch(err){}
+        return; } } catch(err){}
     /* v3.89 · пост зі списком бортів по рядках («- 4x TU-160M … Engels-2», «- 1x TU-160M … back to Ukrainka») — кожен рядок окремо */
     var ln = String(m.text || '').split(/\n+/).filter(function(x){ return /ту-?(?:95|160|22)|tu-?(?:95|160|22)|міг-?31|mig-?31/i.test(x); });
     if(ln.length > 1){ var nAdd = 0; ln.forEach(function(x, i){ var e1 = parse({text:x, t:m.t, channel:m.channel, official:m.official, key:k + '#' + i});
@@ -20767,6 +20811,9 @@ window.KostylBridges = (function(){
   function byId(id){ for(var i = 0; i < B.length; i++) if(B[i][0] === id) return B[i]; return null; }
   /* пост → [{id, lvl:'thr'|'hit'}]; ch — канал (бо «Мости» голим словом пишуть київські монітори) */
   function scanText(text, ch){ var t = String(text || ''), low = t.toLowerCase(), out = [], hit = HIT_RX.test(t);
+    /* v4.99 · прогноз («Визначені імовірні цілі для удару БР: Південний міст; Дарницький міст…»), огляд чи довгий підсумок — не загроза й не удар */
+    try{ var KM = window.KostylMonitor; if(KM && ((KM.isForecast && KM.isForecast(t)) || (KM.isChatter && KM.isChatter(t)))) return out; }catch(e){}
+    if(t.length > 400) return out;
     if(/ніч\S*\s+(?:не\s+)?(?:сталось|відбулось)|відбудов|ремонт|рух\s+(?:відновл|перекрит)|закрит\S*\s+для\s+руху/.test(low) && !hit) return out;
     /* «атакував Дарницький, Південний та Воскресенський мости» — перелік прикметників при одному «мости» */
     var many = /(?:^|[^а-яіїєґ])(?:мост|міст)\S*/.test(low) && /київ|дарниц|подільськ|воскресенськ|патон|метро|північн|південн/.test(low);
@@ -30729,7 +30776,7 @@ const MARKUP = `
 
   <footer id="statusbar">
     <span id="sb-who" title="зараз на сайті" aria-label="зараз на сайті"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><b id="who-n">—</b></span><span class="led" id="led"></span><span class="pfx">&gt;</span><span id="st-txt">ініціалізація…</span>
-    <span id="sb-ver" title="ПЛЮСІК · версія">✙ v4.98</span>
+    <span id="sb-ver" title="ПЛЮСІК · версія">✙ v4.99</span>
     <span class="grow"></span><span id="z-ro"></span><button type="button" id="sb-fps" class="ok" title="кадри за секунду · тап — ощадний режим">0 fps</button><span id="sb-net">●</span><button type="button" id="sb-set" aria-label="налаштування" title="налаштування"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg></button>
   </footer>
 
@@ -37792,18 +37839,26 @@ function wkUI(){let el=document.getElementById('wk-old');
 setTimeout(()=>{try{wkCheck()}catch(e){}},4000);setInterval(()=>{try{if(!document.hidden)wkCheck()}catch(e){}},30*60000);
 window.__wk=()=>WK;window.__wkCheck=wkCheck;
 /* v4.97 · ЗАРАЗ НА САЙТІ. Рішення 03.12: «замість зеленого індикатора і текста - іконка користувача (група користувачів) і їх кількість,
-   яка зараз на сайті». Вкладка раз на 45 с каже Worker «я тут» випадковим кодом (живе лише до закриття вкладки, ніде не зберігається);
-   Worker рахує коди за останні 100 с. Схована вкладка мовчить — і за 100 с випадає з числа. Старий Worker (без /who) — риска. */
-const WHO={n:null,approx:false,id:(()=>{let s='';try{const a=new Uint8Array(9);crypto.getRandomValues(a);a.forEach(x=>s+=(x%36).toString(36))}catch(e){s=Math.random().toString(36).slice(2,11)}return s})(),t:0};
+   яка зараз на сайті». v4.99 (того ж дня): «при перевантаженні сторінки кількість користувачів збільшується кожного разу — індикатор повинен
+   показувати в ріалтайм із зміною кількості» → «Один браузер = одна людина, раз на 15 с».
+   Код — один на браузер (plusik.who.id: випадкові 9 знаків, лежить лише в цьому браузері; усі вкладки й перезавантаження — та сама людина).
+   Раз на 15 с (скільки — каже Worker: що більше людей, то рідше) сторінка каже «я тут» і одразу показує свіже число; закриваючись чи
+   перезавантажуючись — каже «бувай», тож число падає одразу. Схована вкладка мовчить. Старий Worker (без /who) — риска. */
+const WHO={n:null,approx:false,t:0,next:15,tm:null,id:(()=>{const mk=()=>{let s='';try{const a=new Uint8Array(9);crypto.getRandomValues(a);a.forEach(x=>s+=(x%36).toString(36))}catch(e){s=Math.random().toString(36).slice(2,11)}return s};
+  try{let v=localStorage.getItem('plusik.who.id');if(!/^[a-z0-9]{6,24}$/.test(v||'')){v=mk();localStorage.setItem('plusik.who.id',v)}return v}catch(e){return mk()}})()};
 function whoUI(){const b=document.getElementById('who-n'),w=document.getElementById('sb-who');if(!b)return;
   b.textContent=WHO.n==null?'—':(WHO.approx?'≈':'')+WHO.n;
-  w.title=w.ariaLabel=WHO.n==null?'зараз на сайті — невідомо (потрібен Worker v4.97)':'зараз на сайті: '+(WHO.approx?'приблизно ':'')+WHO.n}
-function whoPing(){const c=tgCfg(),W=c.worker;if(!W||document.hidden)return Promise.resolve(WHO);
-  return fetch(W.replace(/\/+$/,'')+'/who?id='+WHO.id+(c.key?'&k='+encodeURIComponent(c.key):''),{cache:'no-store'}).then(r=>r.ok?r.json():null)
-    .then(j=>{if(j&&typeof j.n==='number'){WHO.n=Math.max(1,j.n);WHO.approx=!!j.approx;WHO.t=Date.now()}else WHO.n=null;whoUI();return WHO}).catch(()=>{WHO.n=null;whoUI();return WHO})}
-setTimeout(()=>{try{whoPing()}catch(e){}},2500);setInterval(()=>{try{whoPing()}catch(e){}},45000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-WHO.t>30000)try{whoPing()}catch(e){}});
-window.__who=()=>WHO;window.__whoPing=whoPing;
+  w.title=w.ariaLabel=WHO.n==null?'зараз на сайті — невідомо (потрібен Worker v4.99)':'зараз на сайті: '+(WHO.approx?'приблизно ':'')+WHO.n}
+function whoUrl(bye){const c=tgCfg(),W=c.worker;if(!W)return null;return W.replace(/\/+$/,'')+'/who?id='+WHO.id+(bye?'&bye=1':'')+(c.key?'&k='+encodeURIComponent(c.key):'')}
+function whoPlan(){clearTimeout(WHO.tm);WHO.tm=setTimeout(()=>{try{whoPing()}catch(e){}},Math.max(5,Math.min(120,WHO.next||15))*1000)}
+function whoPing(){const u=whoUrl(false);if(!u||document.hidden){whoPlan();return Promise.resolve(WHO)}
+  return fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():null)
+    .then(j=>{if(j&&typeof j.n==='number'){WHO.n=Math.max(1,j.n);WHO.approx=!!j.approx;WHO.t=Date.now();WHO.next=+j.next||15}else WHO.n=null;whoUI();whoPlan();return WHO}).catch(()=>{WHO.n=null;whoUI();whoPlan();return WHO})}
+function whoBye(){const u=whoUrl(true);if(!u)return;try{fetch(u,{cache:'no-store',keepalive:true}).catch(()=>{})}catch(e){}}
+setTimeout(()=>{try{whoPing()}catch(e){}},2500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-WHO.t>10000)try{whoPing()}catch(e){}});
+window.addEventListener('pagehide',whoBye);
+window.__who=()=>WHO;window.__whoPing=whoPing;window.__whoBye=whoBye;
 const TG_DEFAULT_WORKER=(()=>{try{return atob('dmVkLnNyZWtyb3cubml0cm9iLXJldGVwLmtpc3VscC1yZWtyb3cvLzpzcHR0aA==').split('').reverse().join('')}catch(e){return ''}})();
 function tgCfg(){
   /* v2.5: @monitoringwar (точки прольоту й зниження) додається один раз і тим, хто вже правив перелік */
@@ -40529,6 +40584,8 @@ function situBoot(){
   onbMaybe();
   try{if(window.KostylLaunch){const prev=KostylLaunch.A.onEvent;KostylLaunch.A.onEvent=e=>{try{prev&&prev(e)}catch(x){}
     if(e.kind==='launch'||e.kind==='threat'){const C=KostylLaunch.CLS[e.cls]||{};evPush('launch',(e.kind==='threat'?'загроза ':'пуск ')+(C.long||C.uk||'')+(e.area?' · '+e.area.n:''),{ll:e.area&&e.area.ll})}}}}catch(e){}
+  /* v4.99 · прогноз — лише рядок у журналі, без мапи (рішення 03.12) */
+  try{if(window.KostylLaunch)KostylLaunch.A.onForecast=f=>{if(Date.now()-f.t>20*60e3)return;evPush('fore','прогноз · @'+f.src+' · «'+String(f.text).replace(/\s+/g,' ').slice(0,140)+'»',{})}}catch(e){}
 }
 
 /* ═══════════════ v2.18 · ПОГОДА ═══════════════
