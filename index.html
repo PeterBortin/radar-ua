@@ -6782,7 +6782,7 @@ const UAV={
   /* v4.97 · далекобійні БпЛА України для шару «По рф» (рішення 03.12: «Моделі для атаки на рф брати не з шахедів і гераней. Візьми з моделей,
      більш схожих на fp-1/2»): пряме крило, штовхальний гвинт, хвіст на двох балках — силует наближений, не креслення */
   fp1:    {L:3.5, R:.24, wing:[6.0,.56,.44,.0,.30,.26], tail:'boomInvV', boom:[.95,-1.9], ht:[1.5,.40], fin:[.0,0], prop:'rear', col:0xf2f2f7},
-  fp2:    {L:3.1, R:.27, wing:[5.2,.56,.46,.0,.25,.26], tail:'boomInvV', boom:[.90,-1.7], ht:[1.4,.40], fin:[.0,0], prop:'rear', col:0xf2f2f7}
+  fp2:    {L:2.8, R:.34, wing:[4.4,.62,.52,.0,.20,.30], tail:'boomInvV', boom:[.78,-1.5], ht:[1.2,.42], fin:[.0,0], prop:'rear', vA:.9, col:0xf2f2f7}
 };
 /* wing: [розмах, хорда корня, хорда кінця, стрілоп. (м зсуву), z середини, y] ; ht: [розмах стаб., хорда]; fin: [висота, хорда] */
 function uavBaked(k){
@@ -6808,7 +6808,10 @@ function uavBaked(k){
         wingPl(r,bx*2+.1,o.ht[1],o.ht[1],0,bz,W[5]+o.fin[0]*.9,.025);
         [1,-1].forEach(s=>r.add(sideProfile([[bz+o.fin[1]/2,0],[bz-o.fin[1]/2,0],[bz-o.fin[1]/2,o.fin[0]],[bz,o.fin[0]]],.03),T(s*bx,W[5],0)));
       }else{
-        [1,-1].forEach(s=>r.add(sideProfile([[bz+o.ht[1]/2,0],[bz-o.ht[1]/2,0],[bz-o.ht[1]/2,bx*1.05],[bz,bx*1.05]],.03),T(s*bx,W[5],0,0,0,s*-2.3)));
+        /* v4.98 · перевернуте V МІЖ балками: дві площини від кінців балок угору й досередини, сходяться над гвинтом (рішення 03.12).
+           Було: кут −2,3 рад — площини стирчали назовні й униз. */
+        const va=o.vA||.95,vl=bx/Math.sin(va)+.02;
+        [1,-1].forEach(s=>r.add(sideProfile([[bz+o.ht[1]/2,0],[bz-o.ht[1]/2,0],[bz-o.ht[1]/2,vl],[bz+o.ht[1]*.15,vl]],.03),T(s*bx,W[5],0,0,0,s*va)));
       }
     }
     if(o.prop==='twin')[1,-1].forEach(s=>r.add(new THREE.CylinderGeometry(R*.45,R*.4,L*.18,10),T(s*o.twinX,W[5],W[4]+W[1]*.6,Math.PI/2,0,0),CYL));
@@ -20725,7 +20728,7 @@ window.KostylS2 = (function(){
      · «Мости» / «МОСТИ» (@kyiv_airdef) — загроза всім мостам Києва: усі мости міста пульсують кольором загрози 10 хв;
      · названий міст («на Південний міст», «Дарницький») — загроза саме йому;
      · «атакував / удар по / влучання / пошкоджено … Дарницький, Південний та Воскресенський мости» — УДАР: червона позначка, у журнал,
-       тримається 6 год.
+       тримається до кінця атаки — 20 хв без цілей ближче 70 км від мосту (v4.98; стеля 6 год).
    Координати — середина русла біля мосту (відкриті мапи, точність ~0,5 км); лінія — напрям мосту. Що з мостом насправді —
    каже лише пост: «атаковано» ≠ «зруйновано». */
 window.KostylBridges = (function(){
@@ -20754,7 +20757,8 @@ window.KostylBridges = (function(){
     ['zap2',  'Запоріжжя · мости Преображенського',[35.078, 47.836], 95, 1.2, 0, /преображенськ\S*\s+міст|міст\S*\s+преображенськ/],
     ['zap3',  'Запоріжжя · новий міст',    [35.096, 47.851], 100, 1.4, 0, /вантов\S*\s+міст|нов\S*\s+міст\S*\s+(?:у|в)\s+запоріж/]
   ];
-  var S = { st:{}, log:[], t:0 };
+  var S = { st:{}, log:[], t:0, near:{}, G:{} };
+  var HIT_MAX = 6 * 3600e3, HIT_CALM = 20 * 60e3, NEAR_KM = 70;   // v4.98 · «АТАКОВАНО» — до кінця атаки: 20 хв без цілей ближче 70 км (стеля 6 год)
   var HIT_RX = /атакува\S*|удар\S*\s+по|удари\S*\s+по|влучан\S*|влучил\S*|прил[ії]т\S*|пошкодж\S*|зруйнова\S*|руйнуван\S*|уражен\S*|уразил\S*|знищ\S*|під\s+ударом|обстріл\S*\s+(?:мост|переправ)|атак\S*\s+на\s+мост/i;
   var KYIV_ALL = /(?:^|[^а-яіїєґ])мост(?:и|ам|ах|ів)(?![а-яіїєґ])|переправ\S*/i;
   function dest(ll, b, km){ var R = 6371, d = km / R, br = b * Math.PI / 180, la = ll[1] * Math.PI / 180, lo = ll[0] * Math.PI / 180;
@@ -20772,23 +20776,57 @@ window.KostylBridges = (function(){
     if(!named.length && KYIV_ALL.test(t) && t.trim().length <= 60 && !/мостиськ/i.test(t)) B.forEach(function(b){ if(b[5]) out.push({ id:b[0], lvl:hit ? 'hit' : 'thr', all:true }); });
     return out; }
   /* оновити стан з повідомлень (msgs: [{t, channel, text}]) на момент now */
-  function update(msgs, now){ now = now || Date.now(); var st = {}, log = [];
+  function kmLL(a, b){ var R = 6371, r = Math.PI / 180, dl = (b[1] - a[1]) * r, dn = (b[0] - a[0]) * r, x = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(a[1] * r) * Math.cos(b[1] * r) * Math.sin(dn / 2) * Math.sin(dn / 2); return 2 * R * Math.asin(Math.sqrt(x)); }
+  /* ctx.targets — цілі в небі зараз ([{lon,lat}]). Без ctx — як раніше: удар тримається 6 год (старі виклики, тести). */
+  function update(msgs, now, ctx){ now = now || Date.now(); var st = {}, log = [];
+    if(S.t && now < S.t - 60e3) S.near = {};   // час пішов назад (відтворення) — памʼять про цілі поруч скидаємо
     (msgs || []).forEach(function(m){ if(!m || !m.text || m.t > now || now - m.t > 6 * 3600e3) return;
       scanText(m.text, m.channel).forEach(function(x){ var keep = x.lvl === 'hit' ? 6 * 3600e3 : 10 * 60e3; if(now - m.t > keep) return;
         var o = st[x.id]; if(!o || (x.lvl === 'hit' && o.lvl !== 'hit') || (x.lvl === o.lvl && m.t > o.t)) st[x.id] = { lvl:x.lvl, t:m.t, ch:m.channel || '', txt:String(m.text).slice(0, 140), all:!!x.all };
         if(x.lvl === 'hit' && !log.some(function(q){ return q.id === x.id && Math.abs(q.t - m.t) < 30 * 60e3; })) log.push({ id:x.id, nm:byId(x.id)[1], t:m.t, ch:m.channel || '', txt:String(m.text).slice(0, 140) }); }); });
+    if(ctx && ctx.targets){ var T = ctx.targets.filter(function(x){ return x && isFinite(x.lon) && isFinite(x.lat); });
+      Object.keys(st).forEach(function(id){ var o = st[id]; if(o.lvl !== 'hit') return; var b = byId(id);
+        if(T.some(function(x){ return kmLL(b[2], [x.lon, x.lat]) <= NEAR_KM; })) S.near[id] = now;
+        var last = Math.max(o.t, S.near[id] && S.near[id] >= o.t ? S.near[id] : 0);
+        if(now - last > HIT_CALM) delete st[id]; else o.calm = Math.max(0, Math.round((HIT_CALM - (now - last)) / 60000)); });
+      Object.keys(S.near).forEach(function(id){ if(!st[id]) delete S.near[id]; }); }
     S.st = st; S.log = log.sort(function(a, b){ return a.t - b.t; }); S.t = now; return S; }
+  /* ── v4.98 · ЛІНІЯ МОСТУ — ПО МАПІ (рішення 03.12: «вирівняти шейпи мостів по мапі») ──
+     Наша лінія — середина русла й азимут «на око» (±0,5 км), тож лягала поруч із мостом. Тепер беремо сам міст із даних мапи
+     (шар доріг, позначка «міст»): відрізки вздовж нашої осі в коридорі ±0,5 км, головна нитка (медіана зсуву), середня лінія між
+     смугами. Знайдене запамʼятовується; де мапа мосту ще не віддала (дрібний масштаб) — лишається стара лінія.
+     segs: [{c:[[lon,lat],…]}] — ламані мостів із мапи. Повертає кількість вирівняних мостів. */
+  function snap(segs){ var n = 0; if(!segs || !segs.length) return 0;
+    B.forEach(function(b){ var c = b[2], az = b[3] * Math.PI / 180, L = b[4], kx = 111.32 * Math.cos(c[1] * Math.PI / 180), ky = 110.57, ux = Math.sin(az), uy = Math.cos(az), P = [];
+      segs.forEach(function(sg){ var C = sg.c || sg; for(var i = 1; i < C.length; i++){ var x1 = (C[i - 1][0] - c[0]) * kx, y1 = (C[i - 1][1] - c[1]) * ky, x2 = (C[i][0] - c[0]) * kx, y2 = (C[i][1] - c[1]) * ky, dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy);
+          if(len < .005) continue; var cs = Math.abs(dx * ux + dy * uy) / len; if(cs < .82) continue;   // ±35° від осі
+          var mx = (x1 + x2) / 2, my = (y1 + y2) / 2, al = mx * ux + my * uy, pe = mx * uy - my * ux; if(Math.abs(al) > L * .75 + .3 || Math.abs(pe) > .5) continue;
+          P.push({ a1:x1 * ux + y1 * uy, p1:x1 * uy - y1 * ux, a2:x2 * ux + y2 * uy, p2:x2 * uy - y2 * ux, pe:pe, len:len }); } });
+      if(!P.length) return;
+      /* головна нитка: зважена медіана зсуву; сусідній міст за 300+ м відпадає */
+      var srt = P.slice().sort(function(x, y){ return x.pe - y.pe; }), tot = srt.reduce(function(q, x){ return q + x.len; }, 0), acc = 0, med = srt[0].pe;
+      for(var i = 0; i < srt.length; i++){ acc += srt[i].len; if(acc >= tot / 2){ med = srt[i].pe; break; } }
+      var bins = {}; P.forEach(function(x){ if(Math.abs(x.pe - med) > .16) return; [[x.a1, x.p1], [x.a2, x.p2]].forEach(function(q){ var k = Math.round(q[0] / .06); (bins[k] = bins[k] || []).push(q); }); });
+      var ks = Object.keys(bins).map(Number).sort(function(x, y){ return x - y; }); if(ks.length < 2) return;
+      var pts = ks.map(function(k){ var q = bins[k], a = 0, p = 0; q.forEach(function(v){ a += v[0]; p += v[1]; }); return [a / q.length, p / q.length]; });
+      var ext = pts[pts.length - 1][0] - pts[0][0]; if(ext < L * .55) return;   // шматок на краю плитки — ще не міст
+      var old = S.G[b[0]]; if(old && old.ext >= ext - .02) return;
+      S.G[b[0]] = { ext:+ext.toFixed(3), c:pts.map(function(q){ var x = q[0] * ux + q[1] * uy, y = q[0] * uy - q[1] * ux; return [+(c[0] + x / kx).toFixed(6), +(c[1] + y / ky).toFixed(6)]; }) }; n++; });
+    return n; }
+  function geoGet(){ return JSON.parse(JSON.stringify(S.G)); }
+  function geoSet(o){ if(!o || typeof o !== 'object') return; Object.keys(o).forEach(function(id){ var g = o[id]; if(byId(id) && g && Array.isArray(g.c) && g.c.length >= 2 && g.c.every(function(q){ return Array.isArray(q) && isFinite(q[0]) && isFinite(q[1]); })) S.G[id] = { ext:+g.ext || 0, c:g.c }; }); }
+  function mid(b){ var g = S.G[b[0]]; if(!g) return b[2]; var C = g.c, m = C[Math.floor(C.length / 2)], k = C[Math.max(0, Math.floor(C.length / 2) - 1)]; return C.length % 2 ? m : [(m[0] + k[0]) / 2, (m[1] + k[1]) / 2]; }
   /* geojson: лінії мостів (k:'br'), позначки удару (k:'hit'), підписи (k:'lb') */
   function geojson(now){ now = now || Date.now(); var F = [];
-    B.forEach(function(b){ var a = dest(b[2], b[3], b[4] / 2), c = dest(b[2], (b[3] + 180) % 360, b[4] / 2), s = S.st[b[0]];
+    B.forEach(function(b){ var a = dest(b[2], b[3], b[4] / 2), c = dest(b[2], (b[3] + 180) % 360, b[4] / 2), s = S.st[b[0]], g = S.G[b[0]], line = g ? g.c : [c, a], M = mid(b);
       var lvl = s ? s.lvl : '', age = s ? (now - s.t) / 60000 : 0;
-      F.push({ type:'Feature', properties:{ k:'br', id:b[0], nm:b[1], lvl:lvl, kyiv:b[5], age:Math.round(age) }, geometry:{ type:'LineString', coordinates:[c, a] } });
-      F.push({ type:'Feature', properties:{ k:'lb', id:b[0], nm:b[1] + (lvl === 'hit' ? ' · АТАКОВАНО ' + hhmm(s.t) : lvl === 'thr' ? ' · загроза' : ''), lvl:lvl, kyiv:b[5] }, geometry:{ type:'Point', coordinates:b[2] } });
-      if(lvl === 'hit') F.push({ type:'Feature', properties:{ k:'hit', id:b[0], nm:b[1] }, geometry:{ type:'Point', coordinates:b[2] } }); });
+      F.push({ type:'Feature', properties:{ k:'br', id:b[0], nm:b[1], lvl:lvl, kyiv:b[5], age:Math.round(age) }, geometry:{ type:'LineString', coordinates:line } });
+      F.push({ type:'Feature', properties:{ k:'lb', id:b[0], nm:b[1] + (lvl === 'hit' ? ' · АТАКОВАНО ' + hhmm(s.t) : lvl === 'thr' ? ' · загроза' : ''), lvl:lvl, kyiv:b[5] }, geometry:{ type:'Point', coordinates:M } });
+      if(lvl === 'hit') F.push({ type:'Feature', properties:{ k:'hit', id:b[0], nm:b[1] }, geometry:{ type:'Point', coordinates:M } }); });
     return { type:'FeatureCollection', features:F }; }
   function hhmm(t){ var d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
   function state(){ var o = {}; Object.keys(S.st).forEach(function(k){ o[k] = Object.assign({ nm:byId(k)[1] }, S.st[k]); }); return { st:o, log:S.log.slice(), n:B.length }; }
-  return { LIST:B, scanText:scanText, update:update, geojson:geojson, state:state, byId:byId };
+  return { LIST:B, scanText:scanText, update:update, geojson:geojson, state:state, byId:byId, snap:snap, geo:geoGet, geoSet:geoSet, mid:function(id){ var b = byId(id); return b ? mid(b) : null; }, _S:S };
 })();
 /* ═══ v4.75 · ПАК ТЕМАТИЧНИХ ІКОНОК — СУЦІЛЬНІ СИЛУЕТИ (рішення 21.11) ═══
    Силуети згори (ніс угору), поле 24×24, заливка currentColor. Малювались за загальновідомими обрисами типів (довідники розпізнавання):
@@ -21080,7 +21118,10 @@ window.KostylSea = (function(){
     else if(!want && S.on){ S.on = false; if(S.tickT) clearInterval(S.tickT); S.tickT = null; clearMap(); S.aisSt = 'off'; emit(); atkTick(); }
     else if(S.on) tick(); }
   function restyle(){ if(!S.on && !S.atk) return; if(S.rsT) clearTimeout(S.rsT); S.rsT = setTimeout(function(){ S.rsT = null; if(S.on || S.atk) draw(); }, 60); }
-  function state(){ return { on:S.on, atk:!!S.atk, ais:{ st:S.aisSt, err:S.aisErr, n:S.aisN, at:S.aisAt || 0 }, navy:S.navy, navyT:S.navyT, att:S.att, car:S.car.map(function(o){ return { id:o.id, key:o.key, sea:o.sea, car:o.car, att:o.att, unk:o.unk }; }),
+  /* v4.98 · скільки суден AIS у кожному морі — щоб чесно сказати, де джерело щось чує (рішення 03.12: «система досі не бачить їх») */
+  function aisSeas(){ var o = { black:0, azov:0, other:0 }; Object.keys(S.ais).forEach(function(id){ var v = S.ais[id];
+      if(v.lat >= 45.2 && v.lat <= 47.4 && v.lon >= 34.8 && v.lon <= 39.4) o.azov++; else if(v.lat >= 40.4 && v.lat <= 47.9 && v.lon >= 27.2 && v.lon <= 42.0 && !(v.lat < 41.25 && v.lon < 29.6)) o.black++; /* без Мармурового моря й Босфору */ else o.other++; }); return o; }
+  function state(){ return { on:S.on, atk:!!S.atk, ais:{ st:S.aisSt, err:S.aisErr, n:S.aisN, at:S.aisAt || 0, seas:aisSeas() }, navy:S.navy, navyT:S.navyT, att:S.att, car:S.car.map(function(o){ return { id:o.id, key:o.key, sea:o.sea, car:o.car, att:o.att, unk:o.unk }; }),
     boats:S.boats.map(function(b){ return { id:b.id, key:b.key, ll:b.ll, at:b.at, to:b.to, river:b.river, ch:b.ch }; }), items:Object.keys(S.items) }; }
   function injectAis(list){ aisMerge(list); S.aisSt = 'ok'; S.aisAt = nowMs(); draw(); emit(); }
   return { start:start, apply:apply, restyle:restyle, state:state, DEF:DEF, GROUPS:GROUPS, SEAS:SEAS, parseNavy:parseNavy, injectAis:injectAis, tick:tick,
@@ -30688,7 +30729,7 @@ const MARKUP = `
 
   <footer id="statusbar">
     <span id="sb-who" title="зараз на сайті" aria-label="зараз на сайті"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><b id="who-n">—</b></span><span class="led" id="led"></span><span class="pfx">&gt;</span><span id="st-txt">ініціалізація…</span>
-    <span id="sb-ver" title="ПЛЮСІК · версія">✙ v4.97</span>
+    <span id="sb-ver" title="ПЛЮСІК · версія">✙ v4.98</span>
     <span class="grow"></span><span id="z-ro"></span><button type="button" id="sb-fps" class="ok" title="кадри за секунду · тап — ощадний режим">0 fps</button><span id="sb-net">●</span><button type="button" id="sb-set" aria-label="налаштування" title="налаштування"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg></button>
   </footer>
 
@@ -35959,12 +36000,29 @@ function brgEnsure(){if(BRG.src||!map||!map.getStyle()||!window.KostylBridges)re
     try{icSMap(map,['hit','bridge']);map.addLayer({id:'brg-ico',type:'symbol',source:'brg',filter:['==',['get','k'],'hit'],layout:{'icon-image':'s-hit','icon-size':['interpolate',['linear'],['zoom'],5,.6,11,1],'icon-allow-overlap':true,'icon-ignore-placement':true},
       paint:{'icon-color':'#ff3b30','icon-halo-color':'#0b0b0a','icon-halo-width':1.2}})}catch(e){}
     BRG.src=true}catch(e){logSrc('переправи: '+e.message)}}
+/* v4.98 · лінії мостів — по самій мапі (рішення 03.12: «вирівняти шейпи мостів по мапі»): з шару доріг беремо відрізки з позначкою «міст»
+   і кладемо нашу лінію на них. Знайдене памʼятаємо (plusik.brg.geo.v1), тож удруге міст одразу на місці. Раз на 4 с, лише зблизька. */
+BRG.geoN=0;BRG.geoT=0;
+try{const g=JSON.parse(localStorage.getItem('plusik.brg.geo.v1')||'null');if(g&&window.KostylBridges){KostylBridges.geoSet(g);BRG.geoN=Object.keys(KostylBridges.geo()).length}}catch(e){}
+function brgSnap(force){const K=window.KostylBridges;if(!K||!K.snap||!map)return 0;const t=Date.now();if(!force&&t-BRG.geoT<4000)return 0;BRG.geoT=t;
+  let z=0;try{z=map.getZoom()}catch(e){}if(z<9.5&&!force)return 0;
+  const segs=[];try{const src=map.getStyle().sources||{};Object.keys(src).forEach(id=>{if(src[id].type!=='vector'||id==='rings')return;let F=[];
+      try{F=map.querySourceFeatures(id,{sourceLayer:'transportation',filter:['==',['get','brunnel'],'bridge']})}catch(e){}
+      F.forEach(f=>{const g=f.geometry;if(!g)return;const c=String(f.properties&&f.properties.class||'');if(/^(path|track|service|minor|pier)$/.test(c)&&c!=='path')return;
+        (g.type==='LineString'?[g.coordinates]:g.type==='MultiLineString'?g.coordinates:[]).forEach(l=>{if(l.length>1)segs.push({c:l,cls:c})})})})}catch(e){}
+  if(!segs.length)return 0;const n=K.snap(segs);
+  if(n){BRG.geoN=Object.keys(K.geo()).length;BRG.sig='';try{localStorage.setItem('plusik.brg.geo.v1',JSON.stringify(K.geo()))}catch(e){}}
+  return n}
+window.__brgSnap=brgSnap;
 function brgTick(){const K=window.KostylBridges;if(!K||!map||!window.KostylMonitor)return;
   if(S.cfg.bridges===false){if(BRG.src)try{['brg-l','brg-hit','brg-lb','brg-ico'].forEach(id=>map.setLayoutProperty(id,'visibility','none'))}catch(e){}return}
   brgEnsure();if(!BRG.src)return;try{['brg-l','brg-hit','brg-lb','brg-ico'].forEach(id=>map.setLayoutProperty(id,'visibility','visible'))}catch(e){}
   const now=sorNow();let items=[];try{items=KostylMonitor.messages().items}catch(e){}
-  K.update(items.map(m=>({t:m.t,channel:m.channel,text:m.text})),now);
-  const st=K.state(),sig=JSON.stringify(st.st)+(Math.floor(now/60000));
+  /* v4.98 · «АТАКОВАНО» тримається до кінця атаки (рішення 03.12): цілі в небі зараз — і позначка гасне за 20 хв тиші біля мосту */
+  let sky=[];try{sky=liveTargets().filter(it=>!/^(sea:|rfm:)/.test(it.id||'')&&isFinite(it.lon)&&isFinite(it.lat)).map(it=>({lon:it.lon,lat:it.lat}))}catch(e){}
+  K.update(items.map(m=>({t:m.t,channel:m.channel,text:m.text})),now,{targets:sky});
+  brgSnap();
+  const st=K.state(),sig=JSON.stringify(st.st)+(Math.floor(now/60000))+'g'+BRG.geoN;
   if(sig!==BRG.sig){BRG.sig=sig;try{map.getSource('brg').setData(K.geojson(now))}catch(e){}
     /* удар по мосту — у журнал (раз на міст і пост) */
     st.log.forEach(h=>{const k=h.id+'|'+h.t;if(BRG.hits[k])return;BRG.hits[k]=1;const b=K.byId(h.id);
@@ -40829,11 +40887,13 @@ function seaUI(){if(!window.KostylSea)return;seaStart();const C=seaCfg(),K=Kosty
   $('t-sea-models').classList.toggle('on',C.models!==false);$('t-sea-names').classList.toggle('on',C.names!==false);
   const A=K.ais,dot=$('sd-sea');dot.className='sc-dot '+(!C.on?'off':A.st==='ok'?'ok':A.st==='wait'?'wait':C.g.civil===false?'ok':'bad');
   const nv=K.navy?Object.keys(KostylSea.SEAS).map(k=>{const r=K.navy[k];return KostylSea.SEAS[k].nm.split(' ')[0]+' '+(r?(r.n!=null?r.n:'?')+'/'+(r.k!=null?r.k:'?'):'—')}).join(' · '):'ВМС: цифр ще немає';
-  $('ss-sea').textContent=!C.on?'вимкнено':(C.g.civil===false?'AIS вимкнено':A.st==='ok'?'AIS: '+A.n+' '+plural(A.n,'судно','судна','суден')+(A.at?' · '+hm(A.at):'')+(A.err?' · '+A.err:''):A.st==='wait'?'AIS: питаю Worker…':'AIS: '+(A.err||'немає даних'))+' · '+(K.navy?'ВМС '+hm(K.navyT)+': '+nv+' (кораблів/носіїв)':nv);
+  $('ss-sea').textContent=!C.on?'вимкнено':(C.g.civil===false?'AIS вимкнено':A.st==='ok'?'AIS: '+A.n+' '+plural(A.n,'судно','судна','суден')+(A.seas?' (Чорне '+A.seas.black+' · Азовське '+A.seas.azov+' · інші моря '+A.seas.other+')':'')+(A.at?' · '+hm(A.at):'')+(A.err?' · '+A.err:''):A.st==='wait'?'AIS: питаю Worker…':'AIS: '+(A.err||'немає даних'))+' · '+(K.navy?'ВМС '+hm(K.navyT)+': '+nv+' (кораблів/носіїв)':nv);
   const att=Object.keys(K.att||{}).map(k=>'<div class="sat-row"><i class="dsm-sw" style="background:#ff4d4d"></i><b>ПУСК «Калібрів» · '+KostylSea.SEAS[k].nm+'</b><span>'+hm(K.att[k].t)+(K.att[k].src?' · '+String(K.att[k].src).replace(/[<>&]/g,''):'')+'</span></div>');
   const car=(K.car||[]).filter(o=>o.car).length,oth=(K.car||[]).filter(o=>!o.car).length,bt=(K.boats||[]);
   const rows=att.concat(['<div class="sat-row"><i class="dsm-sw" style="background:#ff4d4d"></i><b>носіїв на мапі '+car+'</b><span>оцінка · інших кораблів '+oth+'</span></div>',
     '<div class="sat-row"><i class="dsm-sw" style="background:#ffd23f"></i><b>катерів і БЕК '+bt.length+'</b><span>'+(bt.slice(0,4).map(b=>(b.key==='bek'?'БЕК':b.key==='bekUa'?'БЕК ЗСУ':'катер')+' · '+(b.at||'')).join(', ').replace(/[<>&]/g,'')||'за 25 хв не було')+'</span></div>']);
+  /* v4.98 · чесна примітка, чому в наших морях порожньо */
+  if(C.on&&C.g.civil!==false&&A.st==='ok'&&A.seas&&A.seas.black+A.seas.azov===0)rows.push('<div class="sat-row" id="sea-why"><i class="dsm-sw" style="background:#8fb3c9"></i><b>у Чорному й Азовському AIS мовчить</b><span>'+(A.n?'джерело (aisstream) чує інші моря, а тут берегових приймачів у нього немає':'джерело не дало жодного судна — онови Worker до v4.98 і зачекай кілька хвилин')+' · судна до портів рф часто йдуть з вимкненим AIS</span></div>');
   $('sea-list').innerHTML=C.on?rows.join(''):'—'}
 function seaSet(k,v,msg){const C=seaCfg();C[k]=v;saveCfg();try{KostylSea.apply()}catch(e){}seaUI();if(msg)st(msg,1)}
 $('t-sea').onclick=()=>{const C=seaCfg();seaSet('on',!C.on,!C.on?'«На морі» показую':'«На морі» сховав')};
@@ -41324,7 +41384,7 @@ window.ObriyCore=(()=>{
   function off(k,f){SUB[k]=(SUB[k]||[]).filter(x=>x!==f)}
   return Object.assign({v:2,status,me:()=>myPos,heading,alarm,targets,kab,dirs,attack,messages,events,detail,counts,voice,toolNow:tool,shelter:()=>shelterShow(),simList:()=>simList().map(o=>({id:o.id,type:o.type,name:o.name})),on,off,map:()=>map},act);
 })();
-window.__kostyl={rf:{models:()=>rfModels(),map:()=>rfMap(),ui:()=>rfUI(),set:(k,v)=>rfSet(k,v),cfg:()=>rfCfg()},fol:()=>simFol,viewApply:()=>viewApply(),UNC:()=>UNC,DRG:()=>DRG,MI:()=>MI,moveApply,drgBegin,drgMove,drgEnd,miTick,mapIntHit,mapIntOpen,simDemoGo,simEnd:()=>{if(RUN)simEnd()},simState:()=>RUN?{t:simT,end:RUN.endT,n:Object.keys(airL&&airL.items||{}).length}:null,setOpen:t=>setOpen(t),fxm:()=>FXM,fxmWave,afrRoll,ghostOpen,ghostHit,ghostRender,animMode,animApply,freshTick,corrArrows,corrNearMe,coordChip,sitOpen,mgrsOf,corr:()=>CORR,sor:()=>SOR,pov:()=>POV,st,renderTree,atkUI,edOpen,edRender,ED:()=>ED,folSet,nightCard,rpOpen,rpClose,frUI,frCfg,layTab,closePanels,cfg:()=>S.cfg,saveCfg,srcPick,pvoTick,evt:()=>EVT.list,home:()=>HOME.said,applyTreeW,openObj,tgUI,tgApply,windUI,sir:()=>SIR,sirPoll,srcStateUI,unc:()=>UNC,errUI,diag:()=>DIAG,diagRun,diagDone,uncTick,aiu:()=>AIU,aiuPoll,FX:()=>FX,fxSync,sor:()=>SOR,cr:()=>CR,rp:()=>RP,rpOpen,rpClose,arcUI,logTab,arcTick:()=>{arcAt=0;arcTick()},sorTick,map:()=>map,air:()=>({AL:airAL,L:airL,feed:airFeed}),airLast:()=>airLast,airStart,airStop,airRender,
+window.__kostyl={seaUI:()=>seaUI(),rf:{models:()=>rfModels(),map:()=>rfMap(),ui:()=>rfUI(),set:(k,v)=>rfSet(k,v),cfg:()=>rfCfg()},fol:()=>simFol,viewApply:()=>viewApply(),UNC:()=>UNC,DRG:()=>DRG,MI:()=>MI,moveApply,drgBegin,drgMove,drgEnd,miTick,mapIntHit,mapIntOpen,simDemoGo,simEnd:()=>{if(RUN)simEnd()},simState:()=>RUN?{t:simT,end:RUN.endT,n:Object.keys(airL&&airL.items||{}).length}:null,setOpen:t=>setOpen(t),fxm:()=>FXM,fxmWave,afrRoll,ghostOpen,ghostHit,ghostRender,animMode,animApply,freshTick,corrArrows,corrNearMe,coordChip,sitOpen,mgrsOf,corr:()=>CORR,sor:()=>SOR,pov:()=>POV,st,renderTree,atkUI,edOpen,edRender,ED:()=>ED,folSet,nightCard,rpOpen,rpClose,frUI,frCfg,layTab,closePanels,cfg:()=>S.cfg,saveCfg,srcPick,pvoTick,evt:()=>EVT.list,home:()=>HOME.said,applyTreeW,openObj,tgUI,tgApply,windUI,sir:()=>SIR,sirPoll,srcStateUI,unc:()=>UNC,errUI,diag:()=>DIAG,diagRun,diagDone,uncTick,aiu:()=>AIU,aiuPoll,FX:()=>FX,fxSync,sor:()=>SOR,cr:()=>CR,rp:()=>RP,rpOpen,rpClose,arcUI,logTab,arcTick:()=>{arcAt=0;arcTick()},sorTick,map:()=>map,air:()=>({AL:airAL,L:airL,feed:airFeed}),airLast:()=>airLast,airStart,airStop,airRender,
   sim:()=>({RUN,simT,simPlay,simSpd,list:simList(),log:simLog}),simGo,simEnd,scnUI,simSeek,folSet,simEtaBuild,povFocus,wx:()=>({WX,wxCfg,wxLoad,wxDraw,wxSatApply,wxHere,wxUI}),situ:()=>({trustOf,EVT,HEAT,ZN,snapCompose,onbShow,logTab,closePanels,layTab,zoneTick}),sim9:()=>({simEta,simFol,POV,F:simLastF}),
   live:()=>LIVE,liveGo,liveEnd,simUI,setMode:m=>{simMode=m;simUI()},boot:()=>boot(),render:renderNow,clipPoly,dropWithLinks,symNorm,sidcOf,get lastStyle(){return lastStyle},startDraw,addPoint,doneDraw,openUnit,setTool,onUp:()=>onUp(),zoneSync,storeUI,IDB:()=>IDB,TG:()=>TG,deckRows,PH:()=>PH_SIG,baseTile,tgt:()=>TG,tgtRender,tgtOpen,tgtClose,setMe:p=>{myPos=p;deckUI()},dist,bearing,dest,plen,parea,circlePoly,sectorPoly,sectorParams,pip,simplify,arrowParts,ring,mid,S:()=>S,barReport,domeRingDraw,setAirEvery:v=>{AIR_EVERY_S=v;AIR_FIXED=true;if(airFeed){airStop();airStart()}},airNextS:()=>airFeed&&airFeed.nextS?airFeed.nextS():null,staleTick,airNotes:()=>AIR_NOTES};
 /* ═══════════ v3.87 · ОБСТАНОВКА: свіжість даних, баланс атаки, координати, носії, балістика, коридори, моя громада ═══════════
@@ -41467,7 +41527,7 @@ function skyRows(){const now=Date.now(),R=[];
     else skyNote(R,'sor:'+s.id+':up',s.tLast||s.t0,{cls:/МіГ/.test(s.type)?'hyp':'car',ll:s.baseLL,t:nm+' у повітрі',tm:hm(s.tLast||s.t0),sub:/МіГ/.test(s.type)?'загроза «Кинджалів» — уся Україна':'з '+s.base})});
   try{KL().events().forEach(e=>{if(e.kind!=='launch'||e.cls!=='cruise'||e.carrier)return;const kal=/калібр|калибр/i.test(e.text||'');
     skyNote(R,'crl:'+(kal?'k':'x')+Math.floor(e.t/300e3),e.t,{cls:'car',ll:e.area&&e.area.ll||null,t:kal?'Пуск «Калібрів»':'Пуск крилатих ракет',tm:hm(e.t),sub:(e.area&&e.area.n?e.area.n+' · ':'')+'@'+String(e.src||'').replace(/^@/,'')})})}catch(e){}
-  try{const K=window.KostylBridges;if(K)K.state().log.forEach(h=>{const b=K.byId(h.id);skyNote(R,'brg:'+h.id+h.t,h.t,{cls:'bal',ll:b?b[2]:null,t:'Удар: '+h.nm,tm:hm(h.t),sub:'@'+h.ch})})}catch(e){}
+  try{const K=window.KostylBridges;if(K)K.state().log.forEach(h=>{const b=K.byId(h.id);skyNote(R,'brg:'+h.id+h.t,h.t,{cls:'bal',ll:b?(K.mid?K.mid(h.id):b[2]):null,t:'Удар: '+h.nm,tm:hm(h.t),sub:'@'+h.ch})})}catch(e){}
   try{Object.keys(airL.items).forEach(id=>{const it=airL.items[id],m=it&&it.meta;if(!m||!m.bx||m.status==='closed')return;const b=m.bx,left=b.t0+b.T*1000-now;
     if(left<-120e3)return;   // v4.74: до падіння + 2 хв
     /* v4.10 · КАБ/ФАБ — не балістика: свій напис, «скид», а не «пуск»; одна група (×2 моделі) — один рядок */
